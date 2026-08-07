@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Processing Lab — Verde Gelato</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;600&family=Sarabun:wght@300;400;600&family=IBM+Plex+Mono:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --cream: #EFE9DA;
+      --tan: #DFD1B4;
+      --lime: #B7CB86;
+      --green: #217A4B;
+      --dark: #2A4A35;
+      --ink: #22301f;
+      --mut: #6f8073;
+      --card: #FFFFFF;
+      --line: rgba(42, 74, 53, .16);
+      --disp: "Kanit", system-ui, sans-serif;
+      --body: "Sarabun", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--body);
+      font-weight: 300;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased
+    }
+
+    .strip {
+      display: flex;
+      height: 10px
+    }
+
+    .strip i {
+      flex: 1
+    }
+
+    .strip i:nth-child(1) {
+      background: var(--cream)
+    }
+
+    .strip i:nth-child(2) {
+      background: var(--tan)
+    }
+
+    .strip i:nth-child(3) {
+      background: var(--lime)
+    }
+
+    .strip i:nth-child(4) {
+      background: var(--green)
+    }
+
+    .strip i:nth-child(5) {
+      background: var(--dark)
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 28px 90px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start
+    }
+
+    nav.toc {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 12px;
+      margin: 0;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      scrollbar-width: thin
+    }
+
+    nav.toc h4 {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--mut);
+      margin: 0 0 2px
+    }
+
+    nav.toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      counter-reset: g;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    nav.toc>ol>li {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    nav.toc a {
+      display: block;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 10px
+    }
+
+    nav.toc a:hover {
+      background: var(--cream);
+      color: var(--green)
+    }
+
+    nav.toc .grp {
+      font-family: var(--disp);
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--dark);
+      padding: 4px 6px;
+      border-left: 3px solid var(--lime);
+      margin: 0
+    }
+
+    nav.toc ol ol {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 8px
+    }
+
+    nav.toc ol ol a {
+      color: #4d5f52;
+      font-size: 12.5px;
+      padding: 5px 8px
+    }
+
+    main {
+      min-width: 0
+    }
+
+    .grouphead {
+      margin: 46px 0 18px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px
+    }
+
+    .grouphead:first-child {
+      margin-top: 0
+    }
+
+    .grouphead .gn {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 13px;
+      color: #fff;
+      background: var(--dark);
+      border-radius: 8px;
+      padding: 4px 10px
+    }
+
+    .grouphead h2 {
+      font-family: var(--disp);
+      font-weight: 500;
+      font-size: 26px;
+      margin: 0
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 22px 18px;
+      margin: 0 0 22px;
+      scroll-margin-top: 20px
+    }
+
+    .card .hd {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .card .no {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--cream);
+      border-radius: 6px;
+      padding: 2px 8px
+    }
+
+    .card h3 {
+      font-family: var(--disp);
+      font-weight: 500;
+      font-size: 20px;
+      margin: 0
+    }
+
+    .card p.desc {
+      margin: 8px 0 14px;
+      font-size: 15px;
+      color: #42533f;
+      max-width: 78ch
+    }
+
+    .card p.desc code {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--cream);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--dark)
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--cream);
+      border-radius: 12px;
+      border: 1px solid var(--line)
+    }
+
+    .ctrl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line)
+    }
+
+    label.sl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #42533f
+    }
+
+    label.sl b {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--green);
+      min-width: 34px;
+      text-align: right
+    }
+
+    input[type=range] {
+      accent-color: var(--green);
+      width: 130px
+    }
+
+    .seg {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      overflow: hidden
+    }
+
+    .seg button {
+      font-family: var(--body);
+      font-size: 13px;
+      border: 0;
+      background: var(--card);
+      color: #42533f;
+      padding: 6px 12px;
+      cursor: pointer;
+      border-right: 1px solid var(--line)
+    }
+
+    .seg button:last-child {
+      border-right: 0
+    }
+
+    .seg button.on {
+      background: var(--green);
+      color: #fff;
+      font-weight: 600
+    }
+
+    button.plain {
+      font-family: var(--body);
+      font-size: 13px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: #42533f;
+      padding: 6px 13px;
+      border-radius: 9px;
+      cursor: pointer
+    }
+
+    button.plain:hover {
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    button.plain.on {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--dark);
+      font-weight: 600
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--mut)
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px
+    }
+
+    footer {
+      background: var(--dark);
+      color: #cfe0d3;
+      padding: 34px 28px;
+      font-size: 14px
+    }
+
+    footer .in {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap
+    }
+
+    footer b {
+      font-family: var(--disp);
+      font-weight: 500;
+      color: #fff
+    }
+
+    @media (max-width:900px) {
+      .wrap {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 0 16px 60px
+      }
+
+      nav.toc {
+        position: static;
+        border-radius: 18px;
+        padding: 12px
+      }
+
+      nav.toc>ol {
+        width: 100%;
+        gap: 10px
+      }
+
+      nav.toc>ol>li {
+        gap: 4px
+      }
+
+      nav.toc .grp {
+        border-left: 3px solid var(--lime);
+        padding: 4px 6px;
+        width: 100%
+      }
+
+      nav.toc ol ol {
+        gap: 4px
+      }
+
+      header.hero {
+        padding: 40px 20px 26px
+      }
+
+      .card {
+        padding: 16px 14px 14px
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <nav class="toc">
+      <h4>สารบัญ</h4>
+      <ol>
+        <li>
+          <div class="grp">1 · Digital Image</div>
+          <ol>
+            <li><a href="#digital">1.1 Digital image</a></li>
+            <li><a href="#gray">1.2 Gray scale image</a></li>
+            <li><a href="#binary">1.3 Binary image</a></li>
+            <li><a href="#rgb">1.4 RGB image</a></li>
+            <li><a href="#hsv">1.5 HSV image</a></li>
+          </ol>
+        </li>
+        <li>
+          <div class="grp">2 · Histogram &amp; Contrast</div>
+          <ol>
+            <li><a href="#hist">2.1 Histogram</a></li>
+            <li><a href="#contrast">2.2 Contrast</a></li>
+          </ol>
+        </li>
+        <li>
+          <div class="grp">3 · Processing</div>
+          <ol>
+            <li><a href="#ops">3.1 Image operation</a></li>
+            <li><a href="#enhance">3.2 Contrast enhancement</a></li>
+            <li><a href="#gauss">3.3 Gaussian &amp; convolution</a></li>
+            <li><a href="#binarize">3.4 Binarization</a></li>
+            <li><a href="#morph">3.5 Morphological</a></li>
+            <li><a href="#edge">3.6 Edge detection</a></li>
+          </ol>
+        </li>
+        <li>
+          <div class="grp">4 · Contour</div>
+          <ol>
+            <li><a href="#contour">4.1 Contour tracing</a></li>
+          </ol>
+        </li>
+        <li>
+          <div class="grp">5 · ส่วนเสริม</div>
+          <ol>
+            <li><a href="#median">5.1 Median filter</a></li>
+            <li><a href="#ccl">5.2 Connected components</a></li>
+            <li><a href="#bit">5.3 Bit-plane slicing</a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+
+    <main>
+      <div class="grouphead"><span class="gn">01</span>
+        <h2>Digital Image</h2>
+      </div>
+
+      <section class="card" id="digital">
+        <div class="hd"><span class="no">1.1</span>
+          <h3>Digital image</h3><span class="tag">sampling + quantization</span>
+        </div>
+        <p class="desc">ภาพจริงเป็นสัญญาณต่อเนื่อง กล้องแปลงเป็นภาพดิจิทัลด้วยสองขั้น คือ <code>sampling</code>
+          แบ่งพื้นที่เป็นตารางพิกเซล และ <code>quantization</code> ปัดค่าความสว่างให้เหลือ L ระดับ
+          ผลลัพธ์คือเมทริกซ์ของจำนวนเต็ม ลองลดค่า N แล้วดูภาพแตกเป็นบล็อก และลด L แล้วดูแถบสีเทาหายไปทีละชั้น</p>
+        <canvas id="cv-digital" width="880" height="300"></canvas>
+        <div class="ctrl" id="ct-digital"></div>
+      </section>
+
+      <section class="card" id="gray">
+        <div class="hd"><span class="no">1.2</span>
+          <h3>Gray scale image</h3><span class="tag">1 ช่อง · 0–255</span>
+        </div>
+        <p class="desc">ภาพระดับเทาเก็บค่าเดียวต่อพิกเซล แปลงจาก RGB
+          ด้วยการถ่วงน้ำหนักตามความไวของตาคนที่ไวต่อสีเขียวมากที่สุด ในเครื่องจริงนิยมใช้สูตรจำนวนเต็ม
+          <code>(77R + 150G + 29B) &gt;&gt; 8</code> เพราะเร็วกว่าและได้ผลเท่ากัน
+          เลื่อนเมาส์บนภาพซ้ายเพื่อจิ้มดูค่าพิกเซล
+        </p>
+        <canvas id="cv-gray" width="880" height="300"></canvas>
+        <div class="ctrl" id="ct-gray"></div>
+      </section>
+
+      <section class="card" id="binary">
+        <div class="hd"><span class="no">1.3</span>
+          <h3>Binary image</h3><span class="tag">0 หรือ 1</span>
+        </div>
+        <p class="desc">ภาพไบนารีมีสองค่าเท่านั้น เกิดจากการเทียบค่าเทากับเกณฑ์ T ถ้ามากกว่าให้เป็น 1 (ขาว) ไม่งั้นเป็น
+          0 (ดำ) เส้นแนวตั้งบนฮิสโทแกรมคือ T ลองเลื่อนดูว่าวัตถุกับพื้นหลังแยกกันได้ที่ค่าไหน</p>
+        <canvas id="cv-binary" width="880" height="320"></canvas>
+        <div class="ctrl" id="ct-binary"></div>
+      </section>
+
+      <section class="card" id="rgb">
+        <div class="hd"><span class="no">1.4</span>
+          <h3>RGB image</h3><span class="tag">3 ช่อง · 16,777,216 สี</span>
+        </div>
+        <p class="desc">ภาพสีคือภาพระดับเทาสามใบซ้อนกัน แต่ละใบเก็บความเข้มของแม่สีแสง แดง เขียว น้ำเงิน เอามาบวกกันแบบ
+          additive ได้สีที่ตาเห็น พื้นที่ท้องฟ้าจะสว่างในช่อง B ส่วนพื้นหญ้าจะสว่างในช่อง G</p>
+        <canvas id="cv-rgb" width="880" height="330"></canvas>
+        <div class="ctrl" id="ct-rgb"></div>
+      </section>
+
+      <section class="card" id="hsv">
+        <div class="hd"><span class="no">1.5</span>
+          <h3>HSV image</h3><span class="tag">H 0–360 · S 0–100 · V 0–100</span>
+        </div>
+        <p class="desc">HSV แยก "สีอะไร" (Hue) ออกจาก "สดแค่ไหน" (Saturation) และ "สว่างแค่ไหน" (Value)
+          เหมาะกับงานคัดแยกวัตถุตามสี เพราะเงาหรือแสงที่เปลี่ยนไปกระทบ V เป็นหลัก แต่ H แทบไม่ขยับ ลองเลือกช่วง Hue
+          เพื่อสร้างมาสก์เฉพาะสีเขียว</p>
+        <canvas id="cv-hsv" width="880" height="330"></canvas>
+        <div class="ctrl" id="ct-hsv"></div>
+      </section>
+
+      <div class="grouphead"><span class="gn">02</span>
+        <h2>Histogram and Contrast</h2>
+      </div>
+
+      <section class="card" id="hist">
+        <div class="hd"><span class="no">2.1</span>
+          <h3>Histogram</h3><span class="tag">นับพิกเซลต่อระดับความสว่าง</span>
+        </div>
+        <p class="desc">ฮิสโทแกรมคืออาร์เรย์ 256 ช่อง ช่องที่ i เก็บ "จำนวนพิกเซล" ที่มีค่าเท่ากับ i
+          ฮิสโทแกรมไม่สนใจว่าพิกเซลอยู่ตรงไหน จึงบอกได้แค่การกระจายความสว่าง
+          ลองเลื่อนความสว่างแล้วดูกราฟทั้งก้อนไถลไปทางซ้ายหรือขวา</p>
+        <canvas id="cv-hist" width="880" height="330"></canvas>
+        <div class="ctrl" id="ct-hist"></div>
+      </section>
+
+      <section class="card" id="contrast">
+        <div class="hd"><span class="no">2.2</span>
+          <h3>Contrast — สูงและต่ำ</h3><span class="tag">ความกว้างของการกระจาย</span>
+        </div>
+        <p class="desc">คอนทราสต์คือความกว้างของช่วงค่าที่ภาพใช้จริง ภาพคอนทราสต์ต่ำจะกองอยู่กลางกราฟ ดูเทาหม่น
+          ภาพคอนทราสต์สูงกระจายเต็ม 0–255 แต่ถ้าดันแรงเกินไปจะเกิด clipping คือพิกเซลไปกองที่ 0 กับ 255
+          แล้วรายละเอียดหายถาวร</p>
+        <canvas id="cv-contrast" width="880" height="340"></canvas>
+        <div class="ctrl" id="ct-contrast"></div>
+      </section>
+
+      <div class="grouphead"><span class="gn">03</span>
+        <h2>Digital Image Processing</h2>
+      </div>
+
+      <section class="card" id="ops">
+        <div class="hd"><span class="no">3.1</span>
+          <h3>Image operation (+ − × ÷)</h3><span class="tag">pixel-wise</span>
+        </div>
+        <p class="desc">การดำเนินการระดับพิกเซลทำทีละตำแหน่ง ผลลัพธ์ที่ (r,c) ขึ้นกับ A(r,c) และ B(r,c) เท่านั้น
+          บวกใช้เพิ่มความสว่างหรือผสมภาพ ลบใช้หาความต่างระหว่างเฟรมเพื่อจับการเคลื่อนไหว คูณใช้ใส่มาสก์
+          หารใช้แก้แสงตกไม่เท่ากัน ทุกผลลัพธ์ต้อง clamp กลับเข้าช่วง 0–255</p>
+        <canvas id="cv-ops" width="880" height="400"></canvas>
+        <div class="ctrl" id="ct-ops"></div>
+      </section>
+
+      <section class="card" id="enhance">
+        <div class="hd"><span class="no">3.2</span>
+          <h3>Contrast enhancement</h3><span class="tag">transfer function</span>
+        </div>
+        <p class="desc">การปรับคอนทราสต์คือการสร้างตารางแปลงค่า 256 ช่อง แล้วยิงทุกพิกเซลผ่านตารางนั้น
+          เส้นโค้งตรงกลางคือฟังก์ชันแปลง แกนนอนคือค่าเข้า แกนตั้งคือค่าออก ยิ่งเส้นชันตรงช่วงไหน
+          คอนทราสต์ช่วงนั้นยิ่งถูกขยาย</p>
+        <canvas id="cv-enhance" width="880" height="350"></canvas>
+        <div class="ctrl" id="ct-enhance"></div>
+      </section>
+
+      <section class="card" id="gauss">
+        <div class="hd"><span class="no">3.3</span>
+          <h3>Gaussian filtering &amp; convolution</h3><span class="tag">คูณแล้วบวก แล้วหารด้วยผลรวม</span>
+        </div>
+        <p class="desc">คอนโวลูชันคือการเลื่อนเคอร์เนลไปทีละพิกเซล คูณค่าที่ทับกันแล้วบวกรวม
+          จากนั้นหารด้วยผลรวมน้ำหนักเพื่อคงความสว่างเดิม เคอร์เนลเกาส์เซียนให้น้ำหนักตรงกลางมากที่สุดและลดลงตามระยะ
+          จึงลบ noise ได้โดยยังรักษารูปทรงไว้ดีกว่าการเฉลี่ยแบบเท่ากันหมด</p>
+        <canvas id="cv-gauss" width="880" height="470"></canvas>
+        <div class="ctrl" id="ct-gauss"></div>
+      </section>
+
+      <section class="card" id="binarize">
+        <div class="hd"><span class="no">3.4</span>
+          <h3>Binarization</h3><span class="tag">Otsu · adaptive</span>
+        </div>
+        <p class="desc">วิธีของ Otsu ไล่ทดสอบ T ทุกค่าตั้งแต่ 0 ถึง 255
+          แล้วเลือกค่าที่ทำให้ความแปรปรวนระหว่างสองกลุ่มสูงที่สุด นั่นคือจุดที่พื้นหลังกับวัตถุแยกกันชัดที่สุด ส่วน
+          adaptive จะคำนวณ T ใหม่ในทุกหน้าต่างย่อย จึงทนต่อแสงตกไม่เท่ากัน</p>
+        <canvas id="cv-binarize" width="880" height="340"></canvas>
+        <div class="ctrl" id="ct-binarize"></div>
+      </section>
+
+      <section class="card" id="morph">
+        <div class="hd"><span class="no">3.5</span>
+          <h3>Morphological operations</h3><span class="tag">erosion · dilation · opening · closing</span>
+        </div>
+        <p class="desc">มอร์โฟโลยีทำงานกับรูปทรงโดยเลื่อน structuring element ไปทั่วภาพไบนารี Erosion ให้ผลเป็น 1
+          เมื่อทุกตำแหน่งใต้ SE เป็น 1 จึงกัดขอบวัตถุให้เล็กลง Dilation ให้ผลเป็น 1 เมื่อมีอย่างน้อยหนึ่งตำแหน่งเป็น 1
+          จึงพองวัตถุ Opening คือกัดแล้วพอง ใช้ลบจุดรบกวนเล็ก ๆ Closing คือพองแล้วกัด ใช้อุดรูในวัตถุ</p>
+        <canvas id="cv-morph" width="880" height="400"></canvas>
+        <div class="ctrl" id="ct-morph"></div>
+      </section>
+
+      <section class="card" id="edge">
+        <div class="hd"><span class="no">3.6</span>
+          <h3>Edge detection</h3><span class="tag">Sobel · Prewitt · Laplacian</span>
+        </div>
+        <p class="desc">ขอบภาพคือบริเวณที่ความสว่างเปลี่ยนเร็ว จึงหาได้ด้วยอนุพันธ์ Sobel
+          ใช้เคอร์เนลสองตัวจับการเปลี่ยนแปลงแนวนอนและแนวตั้ง แล้วรวมเป็นขนาดเกรเดียนต์ <code>G = |Gx| + |Gy|</code>
+          ทิศทางของขอบหาได้จาก arctan(Gy/Gx) แสดงเป็นสีในแผงขวาสุด</p>
+        <canvas id="cv-edge" width="880" height="380"></canvas>
+        <div class="ctrl" id="ct-edge"></div>
+      </section>
+
+      <div class="grouphead"><span class="gn">04</span>
+        <h2>Contour</h2>
+      </div>
+
+      <section class="card" id="contour">
+        <div class="hd"><span class="no">4.1</span>
+          <h3>Contour tracing</h3><span class="tag">Moore neighborhood · chain code</span>
+        </div>
+        <p class="desc">คอนทัวร์คือลำดับพิกเซลขอบที่เรียงต่อกันรอบวัตถุ อัลกอริทึม Moore เริ่มจากพิกเซลขอบซ้ายบนสุด
+          แล้ววนสำรวจเพื่อนบ้าน 8 ทิศตามเข็มนาฬิกาจนกลับมาที่จุดเริ่ม ผลลัพธ์บันทึกเป็น chain code เลข 0–7
+          ซึ่งใช้คำนวณเส้นรอบรูปและเทียบรูปทรงได้โดยไม่ต้องเก็บภาพทั้งใบ</p>
+        <canvas id="cv-contour" width="880" height="380"></canvas>
+        <div class="ctrl" id="ct-contour"></div>
+      </section>
+
+      <div class="grouphead"><span class="gn">05</span>
+        <h2>ส่วนเสริม</h2>
+      </div>
+
+      <section class="card" id="median">
+        <div class="hd"><span class="no">5.1</span>
+          <h3>Median filter</h3><span class="tag">เทียบกับ Gaussian</span>
+        </div>
+        <p class="desc">noise แบบ salt &amp; pepper คือพิกเซลที่กระโดดไป 0 หรือ 255 แบบสุ่ม
+          เกาส์เซียนจะเฉลี่ยค่าผิดเหล่านั้นเข้าไปด้วยจนภาพเบลอแต่ยังเห็นรอยด่าง ส่วนมีเดียนเรียงค่าใน 9
+          ช่องแล้วหยิบตัวกลาง ค่าสุดโต่งจึงถูกตัดทิ้งทั้งหมด และขอบยังคม</p>
+        <canvas id="cv-median" width="880" height="360"></canvas>
+        <div class="ctrl" id="ct-median"></div>
+      </section>
+
+      <section class="card" id="ccl">
+        <div class="hd"><span class="no">5.2</span>
+          <h3>Connected component labeling</h3><span class="tag">นับวัตถุ · วัดพื้นที่</span>
+        </div>
+        <p class="desc">หลังได้ภาพไบนารีแล้ว ขั้นถัดไปมักเป็นการถามว่ามีวัตถุกี่ชิ้นและแต่ละชิ้นใหญ่แค่ไหน
+          อัลกอริทึมจะไล่สแกนหาพิกเซลขาวที่ยังไม่มีป้าย แล้วแผ่ไปตามพิกเซลที่ติดกันจนหมดก้อน นับเป็นวัตถุหนึ่งชิ้น
+          กรองก้อนเล็กออกได้ด้วยเกณฑ์พื้นที่ขั้นต่ำ</p>
+        <canvas id="cv-ccl" width="880" height="330"></canvas>
+        <div class="ctrl" id="ct-ccl"></div>
+      </section>
+
+      <section class="card" id="bit">
+        <div class="hd"><span class="no">5.3</span>
+          <h3>Bit-plane slicing</h3><span class="tag">8 ระนาบบิต</span>
+        </div>
+        <p class="desc">ค่าพิกเซลหนึ่งไบต์แยกได้เป็น 8 ระนาบบิต ระนาบบิตสูง (7, 6, 5) เก็บโครงร่างหลักของภาพ
+          ส่วนระนาบบิตต่ำ (2, 1, 0) แทบเป็นสัญญาณรบกวน ความจริงข้อนี้คือหัวใจของการบีบอัดภาพและการซ่อนข้อมูลแบบ
+          steganography</p>
+        <canvas id="cv-bit" width="880" height="300"></canvas>
+        <div class="ctrl" id="ct-bit"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>
+    <div class="in">
+      <div><b>Image Processing Lab</b> · ทุกภาพในหน้านี้สร้างและประมวลผลสดด้วย Canvas 2D ไม่มีไฟล์ภาพภายนอก</div>
+      <div>ธีมสี Verde Gelato</div>
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+    /* ============ ธีมและเครื่องมือพื้นฐาน ============ */
+    const CL = {
+      cream: '#EFE9DA', tan: '#DFD1B4', lime: '#B7CB86', green: '#217A4B', dark: '#2A4A35',
+      ink: '#22301f', mut: '#6f8073', line: 'rgba(42,74,53,.20)', white: '#ffffff'
+    };
+    const F = (s, w) => (w || 400) + ' ' + s + 'px "Sarabun",system-ui,sans-serif';
+    const FM = (s, w) => (w || 400) + ' ' + s + 'px "IBM Plex Mono",ui-monospace,"Sarabun",system-ui,sans-serif';
+    const cl255 = v => v < 0 ? 0 : (v > 255 ? 255 : v | 0);
+
+    function newC(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+    const SC1 = newC(4, 4), SC2 = newC(4, 4), SC3 = newC(4, 4);
+    function scr(c, w, h) {
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      else c.getContext('2d').clearRect(0, 0, w, h);
+      return c;
+    }
+
+    /* ---- ภาพต้นแบบ วาดขึ้นเองล้วน ๆ ---- */
+    function buildScene(w, h) {
+      const c = newC(w, h), x = c.getContext('2d');
+      const g = x.createLinearGradient(0, 0, 0, h * 0.8);
+      g.addColorStop(0, '#1d4a7a'); g.addColorStop(1, '#cfe3ee');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#f6dd86'; x.beginPath(); x.arc(w * 0.80, h * 0.19, h * 0.10, 0, 7); x.fill();
+      x.fillStyle = '#2A4A35'; x.beginPath(); x.moveTo(-w * 0.05, h * 0.72); x.lineTo(w * 0.30, h * 0.26); x.lineTo(w * 0.62, h * 0.72); x.closePath(); x.fill();
+      x.fillStyle = '#217A4B'; x.beginPath(); x.moveTo(w * 0.44, h * 0.74); x.lineTo(w * 0.74, h * 0.38); x.lineTo(w * 1.06, h * 0.74); x.closePath(); x.fill();
+      x.fillStyle = '#B7CB86'; x.fillRect(0, h * 0.70, w, h * 0.30);
+      x.fillStyle = '#EFE9DA'; x.fillRect(w * 0.10, h * 0.56, w * 0.23, h * 0.26);
+      x.fillStyle = '#9c4534'; x.beginPath(); x.moveTo(w * 0.06, h * 0.57); x.lineTo(w * 0.215, h * 0.42); x.lineTo(w * 0.37, h * 0.57); x.closePath(); x.fill();
+      x.fillStyle = '#2A4A35'; x.fillRect(w * 0.19, h * 0.68, w * 0.055, h * 0.14);
+      x.fillStyle = '#5f7fa0'; x.fillRect(w * 0.26, h * 0.62, w * 0.05, h * 0.05);
+      x.fillStyle = '#6b4a2f'; x.fillRect(w * 0.615, h * 0.64, w * 0.03, h * 0.20);
+      x.fillStyle = '#1d6b43'; x.beginPath(); x.arc(w * 0.63, h * 0.60, h * 0.11, 0, 7); x.fill();
+      x.fillStyle = '#DFD1B4'; x.fillRect(0, h * 0.88, w, h * 0.12);
+      x.fillStyle = '#EFE9DA'; for (let i = 0; i < 6; i++) x.fillRect(w * (0.04 + i * 0.17), h * 0.935, w * 0.07, h * 0.02);
+      return c;
+    }
+    const IMG = buildScene(240, 180);
+
+    /* ---- ตัวช่วยเรื่องพิกเซล ---- */
+    function sampleRGBA(w, h) {
+      const c = scr(SC1, w, h), x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(IMG, 0, 0, w, h);
+      return new Uint8ClampedArray(x.getImageData(0, 0, w, h).data);
+    }
+    const _rc = {}, _gc = {};
+    function rgbAt(w, h) { const k = w + '_' + h; if (!_rc[k]) _rc[k] = sampleRGBA(w, h); return _rc[k]; }
+    function grayAt(w, h) {
+      const k = w + '_' + h;
+      if (!_gc[k]) {
+        const d = rgbAt(w, h), g = new Uint8ClampedArray(w * h);
+        for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (77 * d[j] + 150 * d[j + 1] + 29 * d[j + 2]) >> 8;
+        _gc[k] = g;
+      }
+      return _gc[k];
+    }
+    function gcan(g, w, h, target) {
+      const c = scr(target || SC2, w, h), x = c.getContext('2d');
+      const id = x.createImageData(w, h);
+      for (let i = 0, j = 0; i < w * h; i++) { const v = g[i]; id.data[j++] = v; id.data[j++] = v; id.data[j++] = v; id.data[j++] = 255; }
+      x.putImageData(id, 0, 0); return c;
+    }
+    function rcan(d, w, h, target) {
+      const c = scr(target || SC2, w, h), x = c.getContext('2d');
+      const id = x.createImageData(w, h); id.data.set(d); x.putImageData(id, 0, 0); return c;
+    }
+    function blit(ctx, src, x, y, w, h) { ctx.imageSmoothingEnabled = false; ctx.drawImage(src, x, y, w, h); ctx.imageSmoothingEnabled = true; }
+
+    function rgb2hsv(r, g, b) {
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      let h = 0;
+      if (d) {
+        if (mx === r) h = 60 * (((g - b) / d) % 6);
+        else if (mx === g) h = 60 * (((b - r) / d) + 2);
+        else h = 60 * (((r - g) / d) + 4);
+      }
+      if (h < 0) h += 360;
+      return [Math.round(h), mx ? Math.round(d / mx * 100) : 0, Math.round(mx / 255 * 100)];
+    }
+    function hsv2css(h, s, v) { return 'hsl(' + h + ',' + s + '%,' + Math.round(v * (100 - s / 2) / 100) + '%)'; }
+
+    /* ---- วาดกรอบ ป้าย เมทริกซ์ ฮิสโทแกรม ---- */
+    function title(ctx, t, x, y, col) {
+      ctx.font = F(13, 600); ctx.fillStyle = col || CL.dark; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(t, x, y);
+    }
+    function note(ctx, t, x, y, col, sz) {
+      ctx.font = F(sz || 12, 400); ctx.fillStyle = col || CL.mut; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(t, x, y);
+    }
+    function mono(ctx, t, x, y, sz, col, w) {
+      ctx.font = FM(sz || 12, w || 400); ctx.fillStyle = col || CL.dark; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(t, x, y);
+    }
+    function frame(ctx, x, y, w, h, t) {
+      ctx.strokeStyle = CL.line; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
+      if (t) title(ctx, t, x, y - 8);
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function chip(ctx, t, x, y, bg, fg) {
+      ctx.font = FM(12, 600); const w = ctx.measureText(t).width + 16;
+      ctx.fillStyle = bg || CL.cream; roundRect(ctx, x, y - 13, w, 21, 6); ctx.fill();
+      ctx.fillStyle = fg || CL.dark; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, x + 8, y + 2);
+      return w;
+    }
+    function drawMat(ctx, m, ox, oy, cs, opt) {
+      opt = opt || {};
+      const R = m.length, C = m[0].length;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const v = m[r][c];
+        ctx.fillStyle = opt.bg ? opt.bg(v, r, c) : 'rgb(' + v + ',' + v + ',' + v + ')';
+        ctx.fillRect(ox + c * cs, oy + r * cs, cs, cs);
+        ctx.strokeStyle = CL.line; ctx.lineWidth = 1;
+        ctx.strokeRect(ox + c * cs + 0.5, oy + r * cs + 0.5, cs - 1, cs - 1);
+        if (cs >= 18 && opt.text !== false) {
+          ctx.fillStyle = opt.fg ? opt.fg(v, r, c) : (v > 140 ? CL.ink : CL.cream);
+          ctx.font = FM(cs >= 30 ? 13 : (cs >= 24 ? 11 : 9), 600);
+          ctx.fillText(opt.fmt ? opt.fmt(v, r, c) : v, ox + c * cs + cs / 2, oy + r * cs + cs / 2 + 1);
+        }
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
+    function histOf(g) { const h = new Int32Array(256); for (let i = 0; i < g.length; i++) h[g[i]]++; return h; }
+    function drawHist(ctx, h, x, y, w, ht, opt) {
+      opt = opt || {};
+      let mx = opt.max || 1; if (!opt.max) for (let i = 0; i < 256; i++) if (h[i] > mx) mx = h[i];
+      ctx.fillStyle = CL.white; ctx.fillRect(x, y, w, ht);
+      const bw = w / 256;
+      for (let i = 0; i < 256; i++) {
+        const bh = Math.round(h[i] / mx * (ht - 2));
+        ctx.fillStyle = opt.color ? opt.color(i) : CL.green;
+        ctx.fillRect(x + i * bw, y + ht - bh, Math.max(1, bw), bh);
+      }
+      ctx.strokeStyle = CL.line; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, ht + 1);
+      if (opt.axis !== false) {
+        mono(ctx, '0', x, y + ht + 14, 10, CL.mut);
+        ctx.textAlign = 'center'; mono(ctx, '128', x + w / 2, y + ht + 14, 10, CL.mut);
+        ctx.textAlign = 'right'; mono(ctx, '255', x + w, y + ht + 14, 10, CL.mut); ctx.textAlign = 'left';
+      }
+      return mx;
+    }
+    function stats(g) {
+      let mn = 255, mx = 0, s = 0;
+      const h = new Int32Array(256);
+      for (let i = 0; i < g.length; i++) { const v = g[i]; h[v]++; if (v < mn) mn = v; if (v > mx) mx = v; s += v; }
+      const mean = s / g.length; let sq = 0, mo = 0;
+      for (let i = 0; i < g.length; i++) { const d = g[i] - mean; sq += d * d; }
+      for (let i = 0; i < 256; i++) if (h[i] > h[mo]) mo = i;
+      return { min: mn, max: mx, mean: Math.round(mean), sd: Math.round(Math.sqrt(sq / g.length)), mode: mo };
+    }
+
+    /* ---- ตัวควบคุม ---- */
+    function slider(host, label, min, max, val, step, cb) {
+      const w = document.createElement('label'); w.className = 'sl';
+      const t = document.createElement('span'); t.textContent = label;
+      const b = document.createElement('b'); b.textContent = val;
+      const i = document.createElement('input');
+      i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = val;
+      i.setAttribute('aria-label', label);
+      i.addEventListener('input', () => { b.textContent = i.value; cb(+i.value); });
+      w.append(t, b, i); host.append(w);
+      return { set(v) { i.value = v; b.textContent = v; }, get() { return +i.value; } };
+    }
+    function seg(host, items, cb, start) {
+      const w = document.createElement('div'); w.className = 'seg';
+      const bs = items.map((t, k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', () => { bs.forEach(x => x.classList.remove('on')); b.classList.add('on'); cb(k, t); });
+        w.append(b); return b;
+      });
+      bs[start || 0].classList.add('on'); host.append(w);
+      return { set(k) { bs.forEach(x => x.classList.remove('on')); bs[k].classList.add('on'); } };
+    }
+    function btn(host, label, cb) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'plain'; b.textContent = label;
+      b.addEventListener('click', () => cb(b)); host.append(b); return b;
+    }
+    function toggle(host, label, val, cb) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'plain' + (val ? ' on' : '');
+      b.textContent = label; let s = val;
+      b.addEventListener('click', () => { s = !s; b.classList.toggle('on', s); cb(s); });
+      host.append(b);
+      return { set(v) { s = v; b.classList.toggle('on', s); }, get() { return s; } };
+    }
+
+    /* ---- ลูปกลาง วาดเฉพาะการ์ดที่มองเห็น ---- */
+    const REG = [];
+    function reg(el, fn) { REG.push({ el: el, fn: fn, vis: false }); }
+    function startLoop() {
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => { const d = REG.find(d => d.el === e.target); if (d) d.vis = e.isIntersecting; });
+      }, { threshold: 0.01 });
+      REG.forEach(d => io.observe(d.el));
+      let last = 0;
+      function step(t) {
+        if (t - last > 28) { last = t; for (const d of REG) if (d.vis) d.fn(t); }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function probeOn(cv, box, cb) {
+      function pos(e) {
+        const r = cv.getBoundingClientRect(), k = cv.width / r.width;
+        const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+        if (x >= box[0] && x <= box[0] + box[2] && y >= box[1] && y <= box[1] + box[3])
+          cb((x - box[0]) / box[2], (y - box[1]) / box[3]);
+      }
+      cv.addEventListener('mousemove', pos);
+      cv.addEventListener('touchmove', e => { if (e.touches[0]) pos(e.touches[0]); }, { passive: true });
+    }
+    function conv(g, w, h, k, ks, div) {
+      const out = new Uint8ClampedArray(w * h), r = (ks - 1) >> 1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let s = 0;
+        for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+          const yy = Math.min(h - 1, Math.max(0, y + j)), xx = Math.min(w - 1, Math.max(0, x + i));
+          s += g[yy * w + xx] * k[(j + r) * ks + (i + r)];
+        }
+        out[y * w + x] = cl255(Math.round(s / div));
+      }
+      return out;
+    }
+    function gaussKernel(ks, sigma) {
+      const r = (ks - 1) >> 1, raw = [];
+      let mn = 1e9;
+      for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+        const v = Math.exp(-(i * i + j * j) / (2 * sigma * sigma)); raw.push(v); if (v < mn) mn = v;
+      }
+      const k = raw.map(v => Math.max(1, Math.round(v / mn)));
+      return { k: k, div: k.reduce((a, b) => a + b, 0) };
+    }
+    function rnd(seed) { let s = seed; return () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; }
+    /* ============ 1.1 Digital image ============ */
+    (function () {
+      const cv = document.getElementById('cv-digital'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-digital');
+      let N = 96, L = 64, auto = true, dirty = true;
+      const sN = slider(host, 'Sampling N', 8, 200, N, 1, v => { N = v; tg.set(false); auto = false; dirty = true; });
+      const sL = slider(host, 'Quantization L', 2, 256, L, 1, v => { L = v; tg.set(false); auto = false; dirty = true; });
+      const tg = toggle(host, 'เล่นอัตโนมัติ', true, v => auto = v);
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 300);
+        const OW = 230, OH = 172;
+        blit(ctx, IMG, 28, 52, OW, OH); frame(ctx, 28, 52, OW, OH, 'ภาพต่อเนื่อง (analog)');
+
+        const nh = Math.max(6, Math.round(N * 0.75));
+        const c = scr(SC3, N, nh), x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(IMG, 0, 0, N, nh);
+        const d = x.getImageData(0, 0, N, nh).data, g = new Uint8ClampedArray(N * nh);
+        const q = L - 1;
+        for (let i = 0, j = 0; i < g.length; i++, j += 4) {
+          const v = (77 * d[j] + 150 * d[j + 1] + 29 * d[j + 2]) >> 8;
+          g[i] = Math.round(Math.round(v / 255 * q) / q * 255);
+        }
+        blit(ctx, gcan(g, N, nh), 296, 52, OW, OH);
+        frame(ctx, 296, 52, OW, OH, 'ภาพดิจิทัล N=' + N + ' , L=' + L);
+
+        const M = 8, cs = 32, bx = Math.min(N - M, Math.floor(N * 0.42)), by = Math.min(nh - M, Math.floor(nh * 0.46));
+        const m = [];
+        for (let r = 0; r < M; r++) { const row = []; for (let c2 = 0; c2 < M; c2++) row.push(g[(by + r) * N + bx + c2]); m.push(row); }
+        drawMat(ctx, m, 566, 52, cs);
+        frame(ctx, 566, 52, M * cs, M * cs, 'ค่าพิกเซลจริงในหน่วยความจำ');
+
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 2;
+        ctx.strokeRect(296 + bx / N * OW, 52 + by / nh * OH, M / N * OW, M / nh * OH);
+        ctx.beginPath();
+        ctx.moveTo(296 + (bx + M) / N * OW, 52 + by / nh * OH); ctx.lineTo(566, 52);
+        ctx.moveTo(296 + (bx + M) / N * OW, 52 + (by + M) / nh * OH); ctx.lineTo(566, 52 + M * cs);
+        ctx.strokeStyle = 'rgba(33,122,75,.35)'; ctx.stroke();
+
+        let cx = 28;
+        cx += chip(ctx, 'ขนาด ' + N + ' x ' + nh + ' px', cx, 268, CL.cream) + 8;
+        cx += chip(ctx, 'พิกเซลทั้งหมด ' + (N * nh).toLocaleString('en-US'), cx, 268, CL.cream) + 8;
+        cx += chip(ctx, 'ระดับความเข้ม ' + L, cx, 268, CL.lime) + 8;
+        cx += chip(ctx, Math.max(1, Math.ceil(Math.log2(L))) + ' bit ต่อพิกเซล', cx, 268, CL.green, '#fff') + 8;
+        chip(ctx, 'ขนาดข้อมูล ' + Math.round(N * nh * Math.max(1, Math.ceil(Math.log2(L))) / 8) + ' byte', cx, 268, CL.dark, '#fff');
+        note(ctx, 'ยิ่ง N น้อย บล็อกยิ่งใหญ่  ยิ่ง L น้อย ยิ่งเห็นแถบสีเทาแยกชั้น (false contour)', 28, 240);
+      }
+      reg(cv, t => {
+        if (auto) {
+          const p = (Math.sin(t / 2600) + 1) / 2;
+          N = Math.round(10 + p * 150); L = Math.round(2 + p * p * 60);
+          sN.set(N); sL.set(L); dirty = true;
+        }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+
+    /* ============ 1.2 Gray scale ============ */
+    (function () {
+      const cv = document.getElementById('cv-gray'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-gray');
+      const W = 240, H = 180, d = rgbAt(W, H), g = grayAt(W, H);
+      let px = 120, py = 70, follow = true, wipe = 0, animate = true;
+      toggle(host, 'ไล่แปลงอัตโนมัติ', true, v => animate = v);
+      const md = seg(host, ['สูตรทศนิยม', 'สูตรจำนวนเต็ม'], k => mode = k, 1);
+      let mode = 1;
+      probeOn(cv, [28, 52, W, H], (u, v) => { follow = false; px = Math.round(u * (W - 1)); py = Math.round(v * (H - 1)); });
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 300);
+        blit(ctx, rcan(d, W, H), 28, 52, W, H); frame(ctx, 28, 52, W, H, 'ภาพสี RGB');
+        const gc = gcan(g, W, H);
+        ctx.save(); ctx.beginPath(); ctx.rect(296, 52, Math.round(W * wipe), H); ctx.clip();
+        blit(ctx, gc, 296, 52, W, H); ctx.restore();
+        ctx.fillStyle = 'rgba(239,233,218,.5)'; ctx.fillRect(296 + Math.round(W * wipe), 52, W - Math.round(W * wipe), H);
+        if (wipe < 1) {
+          ctx.strokeStyle = CL.green; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(296 + W * wipe, 52); ctx.lineTo(296 + W * wipe, 52 + H); ctx.stroke();
+        }
+        frame(ctx, 296, 52, W, H, 'ภาพระดับเทา 1 ช่อง');
+
+        const i = (py * W + px) * 4, R = d[i], G = d[i + 1], B = d[i + 2];
+        const gvD = Math.round(0.299 * R + 0.587 * G + 0.114 * B), gvI = (77 * R + 150 * G + 29 * B) >> 8;
+        const gv = mode ? gvI : gvD;
+        [[28, 52, W, H], [296, 52, W, H]].forEach(b => {
+          ctx.strokeStyle = CL.green; ctx.lineWidth = 2;
+          ctx.strokeRect(b[0] + px / W * b[2] - 5, b[1] + py / H * b[3] - 5, 10, 10);
+        });
+
+        const X = 566;
+        ctx.fillStyle = CL.cream; roundRect(ctx, X, 44, 286, 196, 12); ctx.fill();
+        title(ctx, 'พิกเซลที่ (x=' + px + ', y=' + py + ')', X + 16, 68);
+        const bars = [['R', R, '#c0392b'], ['G', G, '#217A4B'], ['B', B, '#2b5fa8']];
+        bars.forEach((b, k) => {
+          const y = 86 + k * 24;
+          mono(ctx, b[0], X + 16, y + 11, 12, CL.dark, 600);
+          ctx.fillStyle = CL.white; ctx.fillRect(X + 32, y, 150, 14);
+          ctx.fillStyle = b[2]; ctx.fillRect(X + 32, y, Math.round(b[1] / 255 * 150), 14);
+          mono(ctx, String(b[1]), X + 190, y + 11, 12, CL.dark, 600);
+        });
+        ctx.fillStyle = 'rgb(' + R + ',' + G + ',' + B + ')'; ctx.fillRect(X + 224, 86, 44, 62);
+        ctx.strokeStyle = CL.line; ctx.strokeRect(X + 224.5, 86.5, 44, 62);
+        mono(ctx, mode ? 'Gray = (77R + 150G + 29B) >> 8' : 'Gray = 0.299R + 0.587G + 0.114B', X + 16, 176, 11, CL.mut);
+        mono(ctx, mode ? '     = (' + 77 * R + ' + ' + 150 * G + ' + ' + 29 * B + ') >> 8' : '     = ' + Math.round(0.299 * R) + ' + ' + Math.round(0.587 * G) + ' + ' + Math.round(0.114 * B), X + 16, 194, 11, CL.mut);
+        mono(ctx, 'Gray = ' + gv, X + 16, 220, 18, CL.green, 600);
+        ctx.fillStyle = 'rgb(' + gv + ',' + gv + ',' + gv + ')'; ctx.fillRect(X + 224, 160, 44, 62);
+        ctx.strokeStyle = CL.line; ctx.strokeRect(X + 224.5, 160.5, 44, 62);
+        note(ctx, 'ผลต่างของสองสูตร = ' + Math.abs(gvD - gvI) + ' ระดับ  ตาคนแยกไม่ออก แต่สูตรจำนวนเต็มเร็วกว่ามาก', 28, 262);
+      }
+      reg(cv, t => {
+        wipe = animate ? (t % 4200) / 3000 : 1; if (wipe > 1) wipe = 1;
+        if (follow) { px = Math.round(120 + 92 * Math.sin(t / 1700)); py = Math.round(88 + 60 * Math.sin(t / 1100 + 1)); }
+        render();
+      });
+    })();
+
+    /* ============ 1.3 Binary image ============ */
+    (function () {
+      const cv = document.getElementById('cv-binary'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-binary');
+      const W = 220, H = 165, g = grayAt(W, H), h = histOf(g);
+      let T = 128, auto = true, inv = false, out = new Uint8ClampedArray(W * H), dirty = true;
+      const sT = slider(host, 'Threshold T', 0, 255, T, 1, v => { T = v; tg.set(false); auto = false; dirty = true; });
+      const tg = toggle(host, 'ไล่ค่า T อัตโนมัติ', true, v => auto = v);
+      toggle(host, 'กลับขาวดำ', false, v => { inv = v; dirty = true; });
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 320);
+        blit(ctx, gcan(g, W, H), 28, 52, W, H); frame(ctx, 28, 52, W, H, 'ภาพระดับเทา');
+        let wh = 0;
+        for (let i = 0; i < g.length; i++) { const b = (g[i] > T) !== inv; out[i] = b ? 255 : 0; if (b) wh++; }
+        blit(ctx, gcan(out, W, H), 272, 52, W, H); frame(ctx, 272, 52, W, H, 'ภาพไบนารี T = ' + T);
+        const hx = 540, hy = 52, hw = 300, hh = 150;
+        drawHist(ctx, h, hx, hy, hw, hh, { color: i => i > T ? CL.lime : CL.dark });
+        title(ctx, 'ฮิสโทแกรมและตำแหน่งของ T', hx, hy - 8);
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(hx + T / 256 * hw, hy - 4); ctx.lineTo(hx + T / 256 * hw, hy + hh + 4); ctx.stroke();
+        ctx.fillStyle = CL.green; ctx.beginPath();
+        ctx.moveTo(hx + T / 256 * hw, hy - 4); ctx.lineTo(hx + T / 256 * hw - 5, hy - 13); ctx.lineTo(hx + T / 256 * hw + 5, hy - 13); ctx.fill();
+
+        const total = W * H, pct = Math.round(wh / total * 100);
+        let cx = 28;
+        cx += chip(ctx, 'ขาว (1) = ' + wh.toLocaleString('en-US') + ' px', cx, 250, CL.lime) + 8;
+        cx += chip(ctx, 'ดำ (0) = ' + (total - wh).toLocaleString('en-US') + ' px', cx, 250, CL.dark, '#fff') + 8;
+        chip(ctx, 'สัดส่วนขาว ' + pct + '%', cx, 250, CL.cream);
+        ctx.fillStyle = CL.white; ctx.fillRect(28, 262, 300, 16);
+        ctx.fillStyle = CL.lime; ctx.fillRect(28, 262, Math.round(pct / 100 * 300), 16);
+        ctx.strokeStyle = CL.line; ctx.strokeRect(27.5, 261.5, 301, 17);
+        note(ctx, 'กฎ:  ถ้า f(x,y) > ' + T + ' ให้ผลเป็น 1  ไม่เช่นนั้นเป็น 0   ภาพนี้ใช้ 1 bit ต่อพิกเซล = ' + Math.round(total / 8) + ' byte', 28, 300);
+      }
+      reg(cv, t => {
+        if (auto) { T = Math.round(60 + 90 * (1 + Math.sin(t / 2400))); sT.set(T); dirty = true; }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+
+    /* ============ 1.4 RGB image ============ */
+    (function () {
+      const cv = document.getElementById('cv-rgb'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-rgb');
+      const W = 230, H = 172, d = rgbAt(W, H);
+      const CW = 168, CH = 126;
+      let tint = 1, px = 115, py = 60, follow = true, dirty = true;
+      seg(host, ['ย้อมสีตามช่อง', 'ระดับเทา'], k => { tint = 1 - k; dirty = true; }, 0);
+      probeOn(cv, [28, 60, W, H], (u, v) => { follow = false; px = Math.round(u * (W - 1)); py = Math.round(v * (H - 1)); dirty = true; });
+      const buf = new Uint8ClampedArray(W * H * 4);
+
+      function chan(k) {
+        for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+          const v = d[j + k];
+          buf[j] = tint ? (k === 0 ? v : 0) : v;
+          buf[j + 1] = tint ? (k === 1 ? v : 0) : v;
+          buf[j + 2] = tint ? (k === 2 ? v : 0) : v;
+          buf[j + 3] = 255;
+        }
+        return rcan(buf, W, H);
+      }
+      function render() {
+        ctx.clearRect(0, 0, 880, 330);
+        blit(ctx, rcan(d, W, H, SC3), 28, 60, W, H); frame(ctx, 28, 60, W, H, 'ภาพสีต้นฉบับ');
+        const names = ['ช่อง R (แดง)', 'ช่อง G (เขียว)', 'ช่อง B (น้ำเงิน)'];
+        const cols = ['#c0392b', '#217A4B', '#2b5fa8'];
+        const i = (py * W + px) * 4;
+        for (let k = 0; k < 3; k++) {
+          const x = 292 + k * 192;
+          blit(ctx, chan(k), x, 60, CW, CH); frame(ctx, x, 60, CW, CH, names[k]);
+          const v = d[i + k];
+          ctx.fillStyle = CL.white; ctx.fillRect(x, 200, CW, 16);
+          ctx.fillStyle = cols[k]; ctx.fillRect(x, 200, Math.round(v / 255 * CW), 16);
+          ctx.strokeStyle = CL.line; ctx.strokeRect(x - 0.5, 199.5, CW + 1, 17);
+          mono(ctx, 'RGB'[k] + ' = ' + v, x, 234, 13, cols[k], 600);
+          ctx.strokeStyle = CL.green; ctx.lineWidth = 2;
+          ctx.strokeRect(x + px / W * CW - 4, 60 + py / H * CH - 4, 8, 8);
+        }
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 2; ctx.strokeRect(28 + px / W * W - 5, 60 + py / H * H - 5, 10, 10);
+        ctx.fillStyle = CL.cream; roundRect(ctx, 28, 250, 824, 56, 10); ctx.fill();
+        const R = d[i], G = d[i + 1], B = d[i + 2];
+        ctx.fillStyle = 'rgb(' + R + ',' + G + ',' + B + ')'; ctx.fillRect(44, 260, 36, 36);
+        ctx.strokeStyle = CL.line; ctx.strokeRect(43.5, 259.5, 37, 37);
+        mono(ctx, 'พิกเซล (' + px + ', ' + py + ')   =   R ' + R + '   G ' + G + '   B ' + B, 96, 276, 14, CL.dark, 600);
+        const hx = '#' + [R, G, B].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+        mono(ctx, 'hex ' + hx + '   ·   ค่าที่เก็บจริง = 3 byte ต่อพิกเซล   ·   ภาพนี้ใช้ ' + (W * H * 3).toLocaleString('en-US') + ' byte', 96, 294, 12, CL.mut);
+        note(ctx, 'ท้องฟ้าสว่างในช่อง B ส่วนต้นไม้กับพื้นหญ้าสว่างในช่อง G ลองเลื่อนเมาส์บนภาพซ้าย', 28, 44);
+      }
+      reg(cv, t => {
+        if (follow) { px = Math.round(115 + 88 * Math.sin(t / 1900)); py = Math.round(86 + 58 * Math.sin(t / 1300 + 2)); dirty = true; }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+
+    /* ============ 1.5 HSV image ============ */
+    (function () {
+      const cv = document.getElementById('cv-hsv'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-hsv');
+      const W = 200, H = 150, d = rgbAt(W, H);
+      const Hc = new Int16Array(W * H), Sc = new Uint8ClampedArray(W * H), Vc = new Uint8ClampedArray(W * H);
+      for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+        const v = rgb2hsv(d[j], d[j + 1], d[j + 2]); Hc[i] = v[0]; Sc[i] = v[1]; Vc[i] = v[2];
+      }
+      let h0 = 70, h1 = 160, smin = 20, px = 100, py = 75, follow = true, dirty = true;
+      slider(host, 'Hue ต่ำสุด', 0, 360, h0, 1, v => { h0 = v; dirty = true; });
+      slider(host, 'Hue สูงสุด', 0, 360, h1, 1, v => { h1 = v; dirty = true; });
+      slider(host, 'Saturation ขั้นต่ำ', 0, 100, smin, 1, v => { smin = v; dirty = true; });
+      probeOn(cv, [28, 60, W, H], (u, v) => { follow = false; px = Math.round(u * (W - 1)); py = Math.round(v * (H - 1)); dirty = true; });
+      const buf = new Uint8ClampedArray(W * H * 4), gbuf = new Uint8ClampedArray(W * H);
+
+      function hueImg() {
+        for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+          const c = hsvToRgb(Hc[i], 85, 85);
+          buf[j] = c[0]; buf[j + 1] = c[1]; buf[j + 2] = c[2]; buf[j + 3] = 255;
+        }
+        return rcan(buf, W, H);
+      }
+      function hsvToRgb(h, s, v) {
+        s /= 100; v /= 100;
+        const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+        return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+      }
+      function inRange(hh) { return h0 <= h1 ? (hh >= h0 && hh <= h1) : (hh >= h0 || hh <= h1); }
+      function render() {
+        ctx.clearRect(0, 0, 880, 330);
+        blit(ctx, rcan(d, W, H, SC3), 28, 60, W, H); frame(ctx, 28, 60, W, H, 'ภาพต้นฉบับ');
+        blit(ctx, hueImg(), 250, 60, 190, 143); frame(ctx, 250, 60, 190, 143, 'ช่อง H (สีอะไร)');
+        for (let i = 0; i < W * H; i++) gbuf[i] = Math.round(Sc[i] * 255 / 100);
+        blit(ctx, gcan(gbuf, W, H), 460, 60, 190, 143); frame(ctx, 460, 60, 190, 143, 'ช่อง S (ความสด)');
+        for (let i = 0; i < W * H; i++) gbuf[i] = Math.round(Vc[i] * 255 / 100);
+        blit(ctx, gcan(gbuf, W, H), 670, 60, 190, 143); frame(ctx, 670, 60, 190, 143, 'ช่อง V (ความสว่าง)');
+
+        let cnt = 0;
+        for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+          const ok = inRange(Hc[i]) && Sc[i] >= smin;
+          if (ok) cnt++;
+          buf[j] = ok ? d[j] : 235; buf[j + 1] = ok ? d[j + 1] : 233; buf[j + 2] = ok ? d[j + 2] : 218; buf[j + 3] = 255;
+        }
+        blit(ctx, rcan(buf, W, H), 670, 236, 120, 90); frame(ctx, 670, 236, 120, 90);
+        title(ctx, 'มาสก์จากช่วง Hue', 670, 230);
+
+        const bx = 250, by = 250, bw = 360;
+        for (let i = 0; i < bw; i++) {
+          const hh = Math.round(i / bw * 360), c = hsvToRgb(hh, 85, 90);
+          ctx.fillStyle = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+          ctx.fillRect(bx + i, by, 1, 22);
+        }
+        ctx.strokeStyle = CL.line; ctx.strokeRect(bx - 0.5, by - 0.5, bw + 1, 23);
+        ctx.fillStyle = 'rgba(42,74,53,.55)';
+        if (h0 <= h1) ctx.fillRect(bx, by, h0 / 360 * bw, 22), ctx.fillRect(bx + h1 / 360 * bw, by, bw - h1 / 360 * bw, 22);
+        else ctx.fillRect(bx + h1 / 360 * bw, by, (h0 - h1) / 360 * bw, 22);
+        mono(ctx, '0°', bx, by + 36, 10, CL.mut); mono(ctx, '180°', bx + bw / 2 - 10, by + 36, 10, CL.mut); mono(ctx, '360°', bx + bw - 20, by + 36, 10, CL.mut);
+        mono(ctx, 'เลือก H ' + h0 + '–' + h1 + '°  และ S ≥ ' + smin + '  ได้ ' + cnt.toLocaleString('en-US') + ' พิกเซล', bx, by - 10, 12, CL.dark, 600);
+
+        const i = (py * W + px) * 4, hh = Hc[py * W + px], ss = Sc[py * W + px], vv = Vc[py * W + px];
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 2; ctx.strokeRect(28 + px / W * W - 5, 60 + py / H * H - 5, 10, 10);
+        ctx.fillStyle = CL.cream; roundRect(ctx, 28, 230, 200, 96, 10); ctx.fill();
+        ctx.fillStyle = 'rgb(' + d[i] + ',' + d[i + 1] + ',' + d[i + 2] + ')'; ctx.fillRect(42, 244, 34, 34);
+        mono(ctx, 'พิกเซล (' + px + ', ' + py + ')', 88, 258, 11, CL.mut);
+        mono(ctx, 'H ' + hh + '°  S ' + ss + '%  V ' + vv + '%', 88, 276, 12, CL.dark, 600);
+        mono(ctx, 'RGB ' + d[i] + ', ' + d[i + 1] + ', ' + d[i + 2], 42, 300, 11, CL.mut);
+        mono(ctx, inRange(hh) && ss >= smin ? 'อยู่ในช่วงที่เลือก' : 'อยู่นอกช่วงที่เลือก', 42, 318, 11, inRange(hh) && ss >= smin ? CL.green : CL.mut, 600);
+        note(ctx, 'H วนเป็นวงกลม 0° กับ 360° คือสีแดงเหมือนกัน จึงเลือกช่วงข้ามศูนย์ได้ (ตั้งค่าต่ำสุดมากกว่าสูงสุด)', 28, 44);
+      }
+      reg(cv, t => {
+        if (follow) { px = Math.round(100 + 76 * Math.sin(t / 2100)); py = Math.round(75 + 50 * Math.sin(t / 1500 + 1)); dirty = true; }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+    /* ============ 2.1 Histogram ============ */
+    (function () {
+      const cv = document.getElementById('cv-hist'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-hist');
+      const W = 240, H = 180, g0 = grayAt(W, H), g = new Uint8ClampedArray(W * H);
+      let bright = 0, showCdf = false, prog = 0, dirty = true;
+      slider(host, 'ความสว่าง (offset)', -120, 120, 0, 1, v => { bright = v; prog = 0; dirty = true; });
+      toggle(host, 'แสดงกราฟสะสม CDF', false, v => { showCdf = v; dirty = true; });
+      btn(host, 'เล่นแอนิเมชันใหม่', () => { prog = 0; dirty = true; });
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 330);
+        for (let i = 0; i < g.length; i++) g[i] = cl255(g0[i] + bright);
+        blit(ctx, gcan(g, W, H), 28, 60, W, H); frame(ctx, 28, 60, W, H, 'ภาพระดับเทา (offset ' + (bright > 0 ? '+' : '') + bright + ')');
+        const h = histOf(g), st = stats(g);
+        const hx = 300, hy = 60, hw = 512, hh = 180;
+        let mx = 1; for (let i = 0; i < 256; i++) if (h[i] > mx) mx = h[i];
+        ctx.fillStyle = CL.white; ctx.fillRect(hx, hy, hw, hh);
+        for (let i = 0; i < 256; i++) {
+          if (i > prog) break;
+          const bh = Math.round(h[i] / mx * (hh - 2));
+          ctx.fillStyle = i === st.mode ? CL.green : CL.dark;
+          ctx.fillRect(hx + i * 2, hy + hh - bh, 2, bh);
+        }
+        if (showCdf) {
+          let acc = 0; ctx.beginPath();
+          for (let i = 0; i < 256; i++) {
+            acc += h[i];
+            const y = hy + hh - acc / (W * H) * hh;
+            i ? ctx.lineTo(hx + i * 2, y) : ctx.moveTo(hx, y);
+          }
+          ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.stroke();
+          mono(ctx, 'CDF (สะสม)', hx + hw - 90, hy + 18, 11, '#c0392b', 600);
+        }
+        ctx.strokeStyle = CL.line; ctx.strokeRect(hx - 0.5, hy - 0.5, hw + 1, hh + 1);
+        title(ctx, 'ฮิสโทแกรม — แกนนอนคือค่าความสว่าง 0–255  แกนตั้งคือจำนวนพิกเซล', hx, hy - 8);
+        for (let i = 0; i <= 4; i++) {
+          const v = i * 64 > 255 ? 255 : i * 64;
+          mono(ctx, String(v), hx + v * 2 - (i ? 10 : 0), hy + hh + 16, 10, CL.mut);
+        }
+        mono(ctx, 'สูงสุด ' + mx + ' px', hx + 6, hy + 16, 11, CL.mut);
+
+        let cx = 28;
+        cx += chip(ctx, 'ต่ำสุด ' + st.min, cx, 274, CL.cream) + 8;
+        cx += chip(ctx, 'สูงสุด ' + st.max, cx, 274, CL.cream) + 8;
+        cx += chip(ctx, 'ค่าเฉลี่ย ' + st.mean, cx, 274, CL.lime) + 8;
+        cx += chip(ctx, 'ส่วนเบี่ยงเบน ' + st.sd, cx, 274, CL.lime) + 8;
+        cx += chip(ctx, 'ค่าที่พบบ่อยสุด ' + st.mode + ' (' + h[st.mode] + ' px)', cx, 274, CL.green, '#fff') + 8;
+        chip(ctx, 'พิกเซลรวม ' + (W * H).toLocaleString('en-US'), cx, 274, CL.dark, '#fff');
+        note(ctx, 'ภาพต่างกันอาจมีฮิสโทแกรมเหมือนกันได้ เพราะกราฟนี้ทิ้งข้อมูลตำแหน่งไปทั้งหมด เก็บแค่ว่าค่าไหนมีกี่พิกเซล', 28, 306);
+      }
+      reg(cv, () => { if (prog < 256) { prog += 6; dirty = true; } if (dirty) { render(); dirty = false; } });
+    })();
+
+    /* ============ 2.2 Contrast ============ */
+    (function () {
+      const cv = document.getElementById('cv-contrast'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-contrast');
+      const W = 230, H = 172, g0 = grayAt(W, H), g = new Uint8ClampedArray(W * H);
+      let k = 100, target = null, dirty = true;
+      const sK = slider(host, 'คอนทราสต์ (%)', 10, 300, 100, 1, v => { k = v; target = null; dirty = true; });
+      btn(host, 'คอนทราสต์ต่ำ', () => target = 30);
+      btn(host, 'ปกติ', () => target = 100);
+      btn(host, 'คอนทราสต์สูง', () => target = 260);
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 340);
+        let lo = 0, hi = 0;
+        for (let i = 0; i < g.length; i++) {
+          const v = cl255(Math.round((g0[i] - 128) * k / 100 + 128));
+          g[i] = v; if (v === 0) lo++; if (v === 255) hi++;
+        }
+        blit(ctx, gcan(g, W, H), 28, 62, W, H); frame(ctx, 28, 62, W, H, 'ผลลัพธ์ที่ ' + k + '%');
+        const st = stats(g), h = histOf(g);
+        drawHist(ctx, h, 280, 62, 300, 150, { color: i => (i === 0 || i === 255) ? '#c0392b' : CL.green });
+        title(ctx, 'ฮิสโทแกรม — ยิ่งกว้างยิ่งคอนทราสต์สูง', 280, 54);
+        ctx.strokeStyle = CL.dark; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.strokeRect(280 + st.min / 256 * 300, 58, (st.max - st.min) / 256 * 300, 158); ctx.setLineDash([]);
+        mono(ctx, 'ช่วงที่ใช้จริง ' + st.min + ' ถึง ' + st.max + ' = ' + (st.max - st.min + 1) + ' ระดับ', 280, 232, 12, CL.dark, 600);
+
+        const X = 612, gy = 62;
+        ctx.fillStyle = CL.cream; roundRect(ctx, X, gy - 8, 240, 178, 12); ctx.fill();
+        title(ctx, 'ตัวชี้วัด', X + 16, gy + 14);
+        const rows = [['ต่ำสุด', st.min], ['สูงสุด', st.max], ['ค่าเฉลี่ย', st.mean], ['ส่วนเบี่ยงเบน (SD)', st.sd],
+        ['พิกเซลที่ถูกตัดเป็น 0', lo], ['พิกเซลที่ถูกตัดเป็น 255', hi]];
+        rows.forEach((r, i) => {
+          const y = gy + 38 + i * 22;
+          note(ctx, r[0], X + 16, y, CL.mut, 12);
+          ctx.textAlign = 'right'; mono(ctx, String(r[1]), X + 224, y, 12, i > 3 && r[1] > 0 ? '#c0392b' : CL.dark, 600); ctx.textAlign = 'left';
+        });
+        const lvl = st.sd < 30 ? 'คอนทราสต์ต่ำ' : (st.sd < 62 ? 'คอนทราสต์ปกติ' : 'คอนทราสต์สูง');
+        chip(ctx, lvl, X, gy + 190, st.sd < 30 ? CL.tan : (st.sd < 62 ? CL.lime : CL.green), st.sd >= 62 ? '#fff' : CL.dark);
+        ctx.fillStyle = CL.white; ctx.fillRect(28, 258, 552, 18);
+        for (let i = 0; i < 552; i++) {
+          const v = cl255(Math.round((Math.round(i / 552 * 255) - 128) * k / 100 + 128));
+          ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; ctx.fillRect(28 + i, 258, 1, 18);
+        }
+        ctx.strokeStyle = CL.line; ctx.strokeRect(27.5, 257.5, 553, 19);
+        note(ctx, 'แถบทดสอบ: ไล่เทา 0→255 ที่ผ่านสูตรเดียวกัน  g = clamp((f − 128) × ' + k + ' ÷ 100 + 128)', 28, 296);
+        if (lo + hi > 0) note(ctx, 'เกิด clipping แล้ว ' + (lo + hi).toLocaleString('en-US') + ' พิกเซล รายละเอียดตรงส่วนที่มืดสุดและสว่างสุดหายถาวร', 28, 322, '#c0392b');
+        else note(ctx, 'ยังไม่มี clipping รายละเอียดทุกส่วนยังกู้กลับได้', 28, 322, CL.green);
+      }
+      reg(cv, () => {
+        if (target !== null) {
+          if (Math.abs(k - target) <= 2) { k = target; target = null; } else k += Math.round((target - k) * 0.16) || (target > k ? 1 : -1);
+          sK.set(k); dirty = true;
+        }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+
+    /* ============ 3.1 Image operation ============ */
+    (function () {
+      const cv = document.getElementById('cv-ops'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-ops');
+      const N = 6, cs = 30;
+      const gs = grayAt(N, N);
+      const A = [], B = [];
+      for (let r = 0; r < N; r++) {
+        const ra = [], rb = [];
+        for (let c = 0; c < N; c++) { ra.push(gs[r * N + c]); rb.push(Math.round(30 + (r + c) * 22)); }
+        A.push(ra); B.push(rb);
+      }
+      const IW = 140, IH = 105;
+      const ai = grayAt(IW, IH), bi = new Uint8ClampedArray(IW * IH);
+      for (let y = 0; y < IH; y++) for (let x = 0; x < IW; x++) bi[y * IW + x] = cl255(Math.round(30 + (x / IW + y / IH) * 110));
+      const ri = new Uint8ClampedArray(IW * IH);
+      const OPS = ['+', '−', '×', '÷'];
+      let op = 0, step = 0, tick = 0, playing = true;
+      seg(host, ['บวก (+)', 'ลบ (−)', 'คูณ (×)', 'หาร (÷)'], k => { op = k; step = 0; }, 0);
+      const tg = toggle(host, 'เล่นทีละช่อง', true, v => playing = v);
+      btn(host, 'คำนวณให้ครบ', () => { step = N * N; tg.set(false); playing = false; });
+
+      function calc(a, b) {
+        if (op === 0) return cl255(a + b);
+        if (op === 1) return cl255(a - b);
+        if (op === 2) return cl255(Math.round(a * b / 255));
+        return cl255(Math.round(a * 128 / Math.max(1, b)));
+      }
+      function label(a, b) {
+        if (op === 0) return a + ' + ' + b + ' = ' + (a + b) + (a + b > 255 ? '  →  clamp เหลือ 255' : '');
+        if (op === 1) return a + ' − ' + b + ' = ' + (a - b) + (a - b < 0 ? '  →  clamp เหลือ 0' : '');
+        if (op === 2) return a + ' × ' + b + ' ÷ 255 = ' + Math.round(a * b / 255);
+        return a + ' × 128 ÷ ' + b + ' = ' + Math.round(a * 128 / Math.max(1, b)) + (Math.round(a * 128 / Math.max(1, b)) > 255 ? '  →  clamp เหลือ 255' : '');
+      }
+      function render() {
+        ctx.clearRect(0, 0, 880, 400);
+        const R = [];
+        for (let r = 0; r < N; r++) { const row = []; for (let c = 0; c < N; c++) row.push(calc(A[r][c], B[r][c])); R.push(row); }
+        const cur = Math.min(step, N * N - 1), cr = (cur / N) | 0, cc = cur % N;
+        const hl = (v, r, c) => (r * N + c === cur && step < N * N) ? CL.green : null;
+
+        drawMat(ctx, A, 28, 70, cs, { bg: (v, r, c) => hl(v, r, c) || 'rgb(' + v + ',' + v + ',' + v + ')', fg: (v, r, c) => hl(v, r, c) ? '#fff' : (v > 140 ? CL.ink : CL.cream) });
+        frame(ctx, 28, 70, N * cs, N * cs, 'ภาพ A (6×6)');
+        drawMat(ctx, B, 300, 70, cs, { bg: (v, r, c) => hl(v, r, c) || 'rgb(' + v + ',' + v + ',' + v + ')', fg: (v, r, c) => hl(v, r, c) ? '#fff' : (v > 140 ? CL.ink : CL.cream) });
+        frame(ctx, 300, 70, N * cs, N * cs, 'ภาพ B (6×6)');
+        const shown = R.map((row, r) => row.map((v, c) => r * N + c <= step ? v : -1));
+        drawMat(ctx, shown, 566, 70, cs, {
+          bg: (v, r, c) => v < 0 ? CL.cream : (hl(v, r, c) || 'rgb(' + v + ',' + v + ',' + v + ')'),
+          fg: (v, r, c) => hl(v, r, c) ? '#fff' : (v > 140 ? CL.ink : CL.cream),
+          fmt: v => v < 0 ? '' : v
+        });
+        frame(ctx, 566, 70, N * cs, N * cs, 'ผลลัพธ์ R');
+        ctx.font = F(30, 600); ctx.fillStyle = CL.green; ctx.textAlign = 'center';
+        ctx.fillText(OPS[op], 264, 160); ctx.fillText('=', 530, 160); ctx.textAlign = 'left';
+
+        if (step < N * N) mono(ctx, 'ตำแหน่ง (' + cr + ',' + cc + ')  →  ' + label(A[cr][cc], B[cr][cc]), 28, 274, 14, CL.dark, 600);
+        else mono(ctx, 'คำนวณครบ 36 ช่องแล้ว — ทุกช่องเป็นอิสระต่อกัน จึงขนานได้เต็มที่บน GPU', 28, 274, 13, CL.green, 600);
+
+        for (let i = 0; i < ri.length; i++) ri[i] = calc(ai[i], bi[i]);
+        blit(ctx, gcan(ai, IW, IH), 28, 292, IW, IH); frame(ctx, 28, 292, IW, IH, 'A ภาพจริง');
+        blit(ctx, gcan(bi, IW, IH), 300, 292, IW, IH); frame(ctx, 300, 292, IW, IH, 'B ภาพไล่ระดับ');
+        blit(ctx, gcan(ri, IW, IH), 566, 292, IW, IH); frame(ctx, 566, 292, IW, IH, 'ผลลัพธ์');
+        ctx.font = F(24, 600); ctx.fillStyle = CL.green; ctx.textAlign = 'center';
+        ctx.fillText(OPS[op], 264, 350); ctx.fillText('=', 530, 350); ctx.textAlign = 'left';
+
+        const uses = ['ใช้เพิ่มความสว่าง ผสมภาพซ้อน หรือรวมภาพหลายเฟรมเพื่อลด noise',
+          'ใช้หาความต่างระหว่างสองเฟรมเพื่อจับวัตถุที่เคลื่อนไหว หรือลบพื้นหลัง',
+          'ใช้ใส่มาสก์ เลือกเฉพาะบริเวณที่สนใจ ค่ามาสก์ 0 ทำให้ผลลัพธ์เป็น 0',
+          'ใช้ชดเชยแสงตกไม่เท่ากัน โดยหารภาพด้วยภาพแสงพื้นหลัง'];
+        ctx.fillStyle = CL.cream; roundRect(ctx, 716, 288, 144, 108, 10); ctx.fill();
+        title(ctx, 'ใช้ทำอะไร', 730, 310);
+        const words = uses[op].split(' ');
+        let line = '', y = 328;
+        ctx.font = F(10); ctx.fillStyle = CL.mut;
+        words.forEach(w => {
+          if (ctx.measureText(line + w).width > 116) { ctx.fillText(line, 730, y); y += 14; line = ''; }
+          line += w + ' ';
+        });
+        ctx.fillText(line, 730, y);
+      }
+      reg(cv, () => {
+        if (playing && step < N * N && ++tick % 5 === 0) step++;
+        render();
+      });
+    })();
+
+    /* ============ 3.2 Contrast enhancement ============ */
+    (function () {
+      const cv = document.getElementById('cv-enhance'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-enhance');
+      const W = 180, H = 135, base = grayAt(W, H);
+      const src = new Uint8ClampedArray(W * H), out = new Uint8ClampedArray(W * H);
+      for (let i = 0; i < src.length; i++) src[i] = cl255(Math.round(base[i] * 0.42 + 78));
+      const hs = histOf(src);
+      let mode = 0, gamma = 100, draw = 0, dirty = true;
+      const sgSeg = seg(host, ['ยืดช่วง (stretch)', 'ปรับฮิสโทแกรม (equalize)', 'แกมมา'], k => { mode = k; draw = 0; dirty = true; }, 0);
+      slider(host, 'แกมมา ×100', 20, 300, 100, 5, v => { gamma = v; mode = 2; sgSeg.set(2); draw = 0; dirty = true; });
+
+      function lut() {
+        const t = new Uint8ClampedArray(256), st = stats(src);
+        if (mode === 0) {
+          const sp = Math.max(1, st.max - st.min);
+          for (let i = 0; i < 256; i++) t[i] = cl255(Math.round((i - st.min) * 255 / sp));
+        } else if (mode === 1) {
+          let acc = 0; const tot = W * H;
+          for (let i = 0; i < 256; i++) { acc += hs[i]; t[i] = cl255(Math.round(acc * 255 / tot)); }
+        } else {
+          for (let i = 0; i < 256; i++) t[i] = cl255(Math.round(255 * Math.pow(i / 255, 100 / gamma)));
+        }
+        return t;
+      }
+      function render() {
+        ctx.clearRect(0, 0, 880, 350);
+        const t = lut();
+        for (let i = 0; i < src.length; i++) out[i] = t[src[i]];
+        blit(ctx, gcan(src, W, H), 28, 66, W, H); frame(ctx, 28, 66, W, H, 'ภาพเข้า (คอนทราสต์ต่ำ)');
+        drawHist(ctx, hs, 28, 226, W, 66, { axis: false });
+        const ho = histOf(out);
+        blit(ctx, gcan(out, W, H), 505, 66, W, H); frame(ctx, 505, 66, W, H, 'ภาพออก');
+        drawHist(ctx, ho, 505, 226, W, 66, { axis: false, color: () => CL.green });
+        note(ctx, 'ฮิสโทแกรมก่อน', 28, 306); note(ctx, 'ฮิสโทแกรมหลัง', 505, 306);
+
+        const gx = 250, gy = 66, gs = 225;
+        ctx.fillStyle = CL.white; ctx.fillRect(gx, gy, gs, gs);
+        ctx.strokeStyle = 'rgba(42,74,53,.10)'; ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          ctx.beginPath(); ctx.moveTo(gx + i * gs / 4, gy); ctx.lineTo(gx + i * gs / 4, gy + gs);
+          ctx.moveTo(gx, gy + i * gs / 4); ctx.lineTo(gx + gs, gy + i * gs / 4); ctx.stroke();
+        }
+        ctx.strokeStyle = CL.tan; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, gy + gs); ctx.lineTo(gx + gs, gy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath();
+        for (let i = 0; i <= Math.min(255, draw); i++) {
+          const X = gx + i / 255 * gs, Y = gy + gs - t[i] / 255 * gs;
+          i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+        }
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 3; ctx.stroke();
+        ctx.strokeStyle = CL.line; ctx.lineWidth = 1; ctx.strokeRect(gx - 0.5, gy - 0.5, gs + 1, gs + 1);
+        title(ctx, 'ฟังก์ชันแปลงค่า (LUT 256 ช่อง)', gx, gy - 8);
+        mono(ctx, 'ค่าเข้า →', gx + gs - 60, gy + gs + 16, 10, CL.mut);
+        ctx.save(); ctx.translate(gx - 8, gy + 46); ctx.rotate(-Math.PI / 2); mono(ctx, 'ค่าออก →', 0, 0, 10, CL.mut); ctx.restore();
+        const probe = [64, 128, 192];
+        probe.forEach(p => {
+          const X = gx + p / 255 * gs, Y = gy + gs - t[p] / 255 * gs;
+          ctx.fillStyle = CL.dark; ctx.beginPath(); ctx.arc(X, Y, 3, 0, 7); ctx.fill();
+          mono(ctx, p + '→' + t[p], X + 6, Y - 6, 10, CL.dark, 600);
+        });
+
+        const sa = stats(src), sb = stats(out);
+        ctx.fillStyle = CL.cream; roundRect(ctx, 706, 58, 146, 234, 12); ctx.fill();
+        title(ctx, 'เทียบก่อน / หลัง', 720, 82);
+        const rows = [['ช่วงที่ใช้', (sa.max - sa.min + 1) + ' → ' + (sb.max - sb.min + 1)],
+        ['ต่ำสุด', sa.min + ' → ' + sb.min],
+        ['สูงสุด', sa.max + ' → ' + sb.max],
+        ['ค่าเฉลี่ย', sa.mean + ' → ' + sb.mean],
+        ['SD', sa.sd + ' → ' + sb.sd]];
+        rows.forEach((r, i) => {
+          note(ctx, r[0], 720, 108 + i * 30, CL.mut, 11);
+          mono(ctx, r[1], 720, 124 + i * 30, 12, CL.dark, 600);
+        });
+        const txt = ['ยืดช่วงเป็นเส้นตรง เอาค่าต่ำสุดไปไว้ที่ 0 และสูงสุดไปที่ 255',
+          'equalize ใช้กราฟสะสมเป็นตัวแปลง ทำให้ทุกระดับมีพิกเซลใกล้เคียงกัน',
+          'แกมมา < 100 ดึงส่วนมืดให้สว่างขึ้น แกมมา > 100 กดส่วนสว่างลง'][mode];
+        note(ctx, txt, 720, 270, CL.mut, 11);
+        note(ctx, 'ทั้งสามวิธีคือการสร้างตาราง 256 ช่องแล้วยิงทุกพิกเซลผ่านตารางนั้น เร็วมากเพราะไม่ต้องคำนวณซ้ำต่อพิกเซล', 28, 330);
+      }
+      reg(cv, () => { if (draw < 256) { draw += 10; dirty = true; } if (dirty) { render(); dirty = false; } });
+    })();
+    /* ============ 3.3 Gaussian filtering & convolution ============ */
+    (function () {
+      const cv = document.getElementById('cv-gauss'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-gauss');
+      const N = 9, src = grayAt(N, N);
+      const M = []; for (let r = 0; r < N; r++) { const row = []; for (let c = 0; c < N; c++) row.push(src[r * N + c]); M.push(row); }
+      const IW = 130, IH = 98, clean = grayAt(IW, IH);
+      const noisy = new Uint8ClampedArray(IW * IH);
+      let ks = 3, sigma = 1, noise = 24, playing = true, idx = 0, tick = 0, dirty = true;
+      const rr = rnd(7);
+      const nz = new Float32Array(IW * IH); for (let i = 0; i < nz.length; i++) nz[i] = (rr() + rr() + rr() - 1.5) * 2;
+      seg(host, ['เคอร์เนล 3×3', 'เคอร์เนล 5×5'], k => { ks = k ? 5 : 3; dirty = true; }, 0);
+      slider(host, 'sigma', 1, 4, 1, 1, v => { sigma = v; idx = 0; dirty = true; });
+      slider(host, 'ระดับ noise', 0, 60, 24, 1, v => { noise = v; dirty = true; });
+      toggle(host, 'เดินหน้าต่างอัตโนมัติ', true, v => playing = v);
+      btn(host, 'เริ่มใหม่', () => { idx = 0; dirty = true; });
+
+      function at(r, c) { return M[Math.min(N - 1, Math.max(0, r))][Math.min(N - 1, Math.max(0, c))]; }
+      function render() {
+        ctx.clearRect(0, 0, 880, 470);
+        const gk = gaussKernel(3, sigma), K = gk.k, DIV = gk.div;
+        const out = [];
+        for (let r = 0; r < N; r++) {
+          const row = [];
+          for (let c = 0; c < N; c++) {
+            let s = 0, p = 0;
+            for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += at(r + j, c + i) * K[p++];
+            row.push(cl255(Math.round(s / DIV)));
+          }
+          out.push(row);
+        }
+        const cr = (idx / N) | 0, cc = idx % N;
+        drawMat(ctx, M, 24, 80, 28, { bg: (v, r, c) => (Math.abs(r - cr) <= 1 && Math.abs(c - cc) <= 1) ? 'rgb(' + Math.min(255, v + 40) + ',' + Math.min(255, v + 60) + ',' + Math.min(255, v + 30) + ')' : 'rgb(' + v + ',' + v + ',' + v + ')' });
+        frame(ctx, 24, 80, N * 28, N * 28, 'ภาพเข้า 9×9');
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 3;
+        ctx.strokeRect(24 + (cc - 1) * 28, 80 + (cr - 1) * 28, 84, 84);
+
+        const win = [], prod = [];
+        for (let j = -1; j <= 1; j++) {
+          const wr = [], pr = [];
+          for (let i = -1; i <= 1; i++) { const v = at(cr + j, cc + i); wr.push(v); pr.push(v * K[(j + 1) * 3 + (i + 1)]); }
+          win.push(wr); prod.push(pr);
+        }
+        drawMat(ctx, win, 300, 100, 36); frame(ctx, 300, 100, 108, 108, 'ค่าใต้หน้าต่าง');
+        drawMat(ctx, [[K[0], K[1], K[2]], [K[3], K[4], K[5]], [K[6], K[7], K[8]]], 440, 100, 36,
+          { bg: v => 'rgba(33,122,75,' + (0.15 + 0.75 * v / Math.max.apply(null, K)) + ')', fg: () => CL.dark });
+        frame(ctx, 440, 100, 108, 108, 'เคอร์เนลเกาส์เซียน (จำนวนเต็ม)');
+        ctx.font = F(26, 600); ctx.fillStyle = CL.green; ctx.textAlign = 'center'; ctx.fillText('×', 424, 162); ctx.textAlign = 'left';
+        drawMat(ctx, prod, 300, 246, 36, { bg: () => CL.cream, fg: () => CL.dark, fmt: v => v });
+        frame(ctx, 300, 246, 108, 108, 'ผลคูณทีละช่อง');
+        let sum = 0; prod.forEach(r => r.forEach(v => sum += v));
+        mono(ctx, 'ผลรวม = ' + sum, 430, 272, 14, CL.dark, 600);
+        mono(ctx, 'ผลรวมน้ำหนัก = ' + DIV, 430, 298, 13, CL.mut);
+        mono(ctx, sum + ' ÷ ' + DIV + ' = ' + Math.round(sum / DIV), 430, 328, 16, CL.green, 600);
+        mono(ctx, 'ค่าเดิมตรงกลาง ' + at(cr, cc) + '  →  ค่าใหม่ ' + out[cr][cc], 430, 350, 12, CL.mut);
+
+        const shown = out.map((row, r) => row.map((v, c) => (r * N + c) <= idx ? v : -1));
+        drawMat(ctx, shown, 620, 80, 28, { bg: v => v < 0 ? CL.cream : 'rgb(' + v + ',' + v + ',' + v + ')', fmt: v => v < 0 ? '' : v });
+        frame(ctx, 620, 80, N * 28, N * 28, 'ภาพออก (เบลอลง)');
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 2; ctx.strokeRect(620 + cc * 28, 80 + cr * 28, 28, 28);
+
+        for (let i = 0; i < clean.length; i++) noisy[i] = cl255(Math.round(clean[i] + nz[i] * noise));
+        const gk2 = gaussKernel(ks, sigma);
+        const blur = conv(noisy, IW, IH, gk2.k, ks, gk2.div);
+        blit(ctx, gcan(noisy, IW, IH), 24, 368, IW, IH); frame(ctx, 24, 368, IW, IH, 'ภาพจริงที่มี noise');
+        blit(ctx, gcan(blur, IW, IH), 176, 368, IW, IH); frame(ctx, 176, 368, IW, IH, 'หลังกรองเกาส์เซียน');
+        let e1 = 0, e2 = 0;
+        for (let i = 0; i < clean.length; i++) { e1 += Math.abs(noisy[i] - clean[i]); e2 += Math.abs(blur[i] - clean[i]); }
+        mono(ctx, 'ความคลาดเคลื่อนเฉลี่ยก่อนกรอง = ' + Math.round(e1 / clean.length) + ' ระดับ', 330, 386, 12, CL.dark, 600);
+        mono(ctx, 'ความคลาดเคลื่อนเฉลี่ยหลังกรอง = ' + Math.round(e2 / clean.length) + ' ระดับ', 330, 408, 12, CL.green, 600);
+        note(ctx, 'เคอร์เนล ' + ks + '×' + ks + ' sigma ' + sigma + '  ผลรวมน้ำหนัก ' + gk2.div + '  ใช้การคูณ ' + (ks * ks) + ' ครั้งต่อพิกเซล', 330, 430);
+        note(ctx, 'sigma ยิ่งมาก น้ำหนักยิ่งกระจายออกจากจุดกลาง ภาพยิ่งเบลอและขอบยิ่งหายไปด้วย', 330, 450);
+        note(ctx, 'หน้าต่างเลื่อนไปทีละพิกเซล ตำแหน่งขอบภาพใช้วิธีคัดลอกค่าขอบออกไป (clamp)', 24, 62);
+      }
+      reg(cv, () => {
+        if (playing && ++tick % 6 === 0) { idx = (idx + 1) % (N * N); dirty = true; }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+
+    /* ============ 3.4 Binarization ============ */
+    (function () {
+      const cv = document.getElementById('cv-binarize'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-binarize');
+      const W = 200, H = 150, g = grayAt(W, H), h = histOf(g), total = W * H;
+      const vararr = new Float64Array(256);
+      let best = 0, bestv = -1, sumAll = 0;
+      for (let i = 0; i < 256; i++) sumAll += i * h[i];
+      let wB = 0, sumB = 0;
+      for (let t = 0; t < 256; t++) {
+        wB += h[t]; sumB += t * h[t];
+        const wF = total - wB;
+        if (wB && wF) {
+          const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+          vararr[t] = wB * wF * (mB - mF) * (mB - mF) / (total * total);
+          if (vararr[t] > bestv) { bestv = vararr[t]; best = t; }
+        }
+      }
+      const out = new Uint8ClampedArray(W * H);
+      let mode = 0, T = best, scan = 0, dirty = true;
+      const sT = slider(host, 'T (โหมดกำหนดเอง)', 0, 255, best, 1, v => { T = v; mode = 1; sg.set(1); dirty = true; });
+      const sg = seg(host, ['Otsu อัตโนมัติ', 'กำหนดเอง', 'Adaptive'], k => { mode = k; if (!k) { T = best; sT.set(best); } scan = 0; dirty = true; }, 0);
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 340);
+        blit(ctx, gcan(g, W, H), 28, 60, W, H); frame(ctx, 28, 60, W, H, 'ภาพระดับเทา');
+        if (mode === 2) {
+          const B = 21, r = (B - 1) >> 1, C = 6;
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            let s = 0, n = 0;
+            for (let j = -r; j <= r; j += 3) for (let i = -r; i <= r; i += 3) {
+              const yy = Math.min(H - 1, Math.max(0, y + j)), xx = Math.min(W - 1, Math.max(0, x + i));
+              s += g[yy * W + xx]; n++;
+            }
+            out[y * W + x] = g[y * W + x] > s / n - C ? 255 : 0;
+          }
+        } else {
+          const t = mode ? T : best;
+          for (let i = 0; i < g.length; i++) out[i] = g[i] > t ? 255 : 0;
+        }
+        blit(ctx, gcan(out, W, H), 250, 60, W, H);
+        frame(ctx, 250, 60, W, H, mode === 2 ? 'Adaptive (หน้าต่าง 21×21)' : 'ไบนารีที่ T = ' + (mode ? T : best));
+
+        const px = 480, py = 60, pw = 372, ph = 150;
+        ctx.fillStyle = CL.white; ctx.fillRect(px, py, pw, ph);
+        let mxh = 1; for (let i = 0; i < 256; i++) if (h[i] > mxh) mxh = h[i];
+        for (let i = 0; i < 256; i++) if (h[i]) {
+          ctx.fillStyle = 'rgba(42,74,53,.16)';
+          ctx.fillRect(px + i / 256 * pw, py + ph - h[i] / mxh * ph, pw / 256 + 1, h[i] / mxh * ph);
+        }
+        ctx.beginPath();
+        for (let i = 0; i <= Math.min(255, scan); i++) {
+          const X = px + i / 256 * pw, Y = py + ph - vararr[i] / bestv * (ph - 10);
+          i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+        }
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = CL.line; ctx.lineWidth = 1; ctx.strokeRect(px - 0.5, py - 0.5, pw + 1, ph + 1);
+        title(ctx, 'ความแปรปรวนระหว่างกลุ่ม เมื่อไล่ T ทีละค่า', px, py - 8);
+        if (scan >= best) {
+          const X = px + best / 256 * pw;
+          ctx.strokeStyle = '#c0392b'; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(X, py); ctx.lineTo(X, py + ph); ctx.stroke(); ctx.setLineDash([]);
+          mono(ctx, 'T* = ' + best, X + 6, py + 16, 12, '#c0392b', 600);
+        }
+        if (mode === 1) {
+          const X = px + T / 256 * pw;
+          ctx.strokeStyle = CL.dark; ctx.beginPath(); ctx.moveTo(X, py); ctx.lineTo(X, py + ph); ctx.stroke();
+          mono(ctx, 'T = ' + T, X + 6, py + 34, 12, CL.dark, 600);
+        }
+        mono(ctx, 'ค่าที่กำลังทดสอบ ' + Math.min(255, scan), px + 6, py + ph - 8, 11, CL.mut);
+
+        let wh = 0; for (let i = 0; i < out.length; i++) if (out[i]) wh++;
+        let cx = 28;
+        cx += chip(ctx, 'Otsu เลือก T = ' + best, cx, 246, CL.green, '#fff') + 8;
+        cx += chip(ctx, 'ทดสอบทั้งหมด 256 ค่า', cx, 246, CL.cream) + 8;
+        cx += chip(ctx, 'พิกเซลวัตถุ ' + wh.toLocaleString('en-US'), cx, 246, CL.lime) + 8;
+        chip(ctx, 'พิกเซลพื้นหลัง ' + (total - wh).toLocaleString('en-US'), cx, 246, CL.tan);
+        note(ctx, 'Otsu มองหาจุดที่แบ่งฮิสโทแกรมแล้วสองกลุ่มห่างกันมากที่สุด จึงได้ผลดีเมื่อฮิสโทแกรมมีสองยอดชัดเจน', 28, 282);
+        note(ctx, 'ถ้าแสงตกไม่เท่ากันทั้งภาพ ค่าเดียวจะเอาไม่อยู่ ต้องใช้ adaptive ที่คิดเกณฑ์ใหม่ในทุกหน้าต่างย่อย', 28, 306);
+        note(ctx, 'พื้นที่เทาจาง ๆ ด้านหลังคือฮิสโทแกรมของภาพ', px + 6, py + ph + 22, CL.mut, 11);
+      }
+      reg(cv, () => { if (scan < 256) { scan += 4; dirty = true; } if (dirty) { render(); dirty = false; } });
+    })();
+
+    /* ============ 3.5 Morphological ============ */
+    (function () {
+      const cv = document.getElementById('cv-morph'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-morph');
+      const GW = 26, GH = 18, TOTAL = GW * GH;
+      const base = grayAt(GW, GH);
+      const rr = rnd(21);
+      const src = new Uint8Array(TOTAL);
+      for (let i = 0; i < src.length; i++) {
+        let v = base[i] > 118 ? 1 : 0;
+        if (rr() < 0.06) v = 1 - v;
+        src[i] = v;
+      }
+      const ON = '#111111', OFF = '#ffffff', PEND = CL.cream, GRIDLINE = 'rgba(0,0,0,.14)';
+
+      let se = 0, op = 0, idx = 0, phase = 0, playing = true, tick = 0;
+      const SE = [[[0, 1, 0], [1, 1, 1], [0, 1, 0]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]]];
+      seg(host, ['Erosion', 'Dilation', 'Opening', 'Closing'], k => { op = k; idx = 0; phase = 0; }, 0);
+      seg(host, ['SE กากบาท', 'SE จัตุรัส'], k => { se = k; idx = 0; phase = 0; }, 0);
+      const tg = toggle(host, 'เล่นทีละช่อง', true, v => playing = v);
+      const stepMorph = () => {
+        if (idx < TOTAL) idx++;
+        else if (op > 1 && phase === 0) { phase = 1; idx = 0; }
+        else { idx = 0; phase = 0; }
+        render();
+      };
+      btn(host, 'กดทีละคลิก', () => { playing = false; tg.set(false); stepMorph(); });
+      btn(host, 'ทำให้เสร็จ', () => { idx = TOTAL; if (op > 1) { phase = 1; idx = TOTAL; } render(); });
+
+      function apply(a, erode) {
+        const o = new Uint8Array(TOTAL), s = SE[se];
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          let hit = erode ? 1 : 0;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+            if (!s[j + 1][i + 1]) continue;
+            const yy = y + j, xx = x + i;
+            const v = (yy < 0 || yy >= GH || xx < 0 || xx >= GW) ? (erode ? 1 : 0) : a[yy * GW + xx];
+            if (erode) { if (!v) hit = 0; } else if (v) hit = 1;
+          }
+          o[y * GW + x] = hit;
+        }
+        return o;
+      }
+      const seqs = [[1], [0], [1, 0], [0, 1]];
+      const names = ['Erosion — กัดขอบ', 'Dilation — พองขอบ', 'Opening — กัดแล้วพอง', 'Closing — พองแล้วกัด'];
+      const stepName = e => e === 1 ? 'Erosion (กัด)' : 'Dilation (พอง)';
+      const count = a => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] === 1) n++; return n; };
+
+      function grid(a, ox, oy, cell, hl) {
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          const v = a[y * GW + x];
+          ctx.fillStyle = v === 1 ? ON : (v === 2 ? PEND : OFF);
+          ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+          ctx.strokeStyle = GRIDLINE; ctx.lineWidth = 1;
+          ctx.strokeRect(ox + x * cell + 0.5, oy + y * cell + 0.5, cell - 1, cell - 1);
+        }
+        ctx.strokeStyle = CL.mut; ctx.lineWidth = 1;
+        ctx.strokeRect(ox + 0.5, oy + 0.5, GW * cell - 1, GH * cell - 1);
+        if (hl) {
+          ctx.strokeStyle = CL.green; ctx.lineWidth = 2.5;
+          ctx.strokeRect(ox + (hl[0] - 1) * cell, oy + (hl[1] - 1) * cell, cell * 3, cell * 3);
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 400);
+        const seq = seqs[op], two = op > 1;
+        const step1 = apply(src, seq[0] === 1);
+        const step2 = two ? apply(step1, seq[1] === 1) : null;
+
+        const cell = two ? 9 : 13;
+        const gw = GW * cell, gh = GH * cell, oy = 84;
+        const xs = two ? [16, 16 + gw + 18, 16 + 2 * (gw + 18)] : [24, 400];
+        const seX = two ? 772 : 762;
+
+        const partial = res => { const s = new Uint8Array(TOTAL); for (let i = 0; i < TOTAL; i++) s[i] = i <= idx ? res[i] : 2; return s; };
+        const blank = new Uint8Array(TOTAL).fill(2);
+        const cx2 = idx % GW, cy2 = (idx / GW) | 0;
+        const scanning = idx < TOTAL;
+        const inPanel = (two && phase === 1) ? 1 : 0;
+        const outPanel = (two && phase === 1) ? 2 : 1;
+
+        // ภาพต้นฉบับ อยู่ครบเสมอ ไม่ถูกเขียนทับ
+        grid(src, xs[0], oy, cell, (scanning && inPanel === 0) ? [cx2, cy2] : null);
+        frame(ctx, xs[0], oy, gw, gh, 'ภาพไบนารีตั้งต้น');
+
+        if (two) {
+          grid(phase === 0 ? partial(step1) : step1, xs[1], oy, cell, (scanning && inPanel === 1) ? [cx2, cy2] : null);
+          frame(ctx, xs[1], oy, gw, gh, 'ขั้นที่ 1 — ' + stepName(seq[0]));
+          grid(phase === 0 ? blank : partial(step2), xs[2], oy, cell, null);
+          frame(ctx, xs[2], oy, gw, gh, 'ขั้นที่ 2 — ' + stepName(seq[1]) + ' (ผลลัพธ์)');
+        } else {
+          grid(partial(step1), xs[1], oy, cell, null);
+          frame(ctx, xs[1], oy, gw, gh, names[op]);
+        }
+
+        if (scanning) {
+          ctx.strokeStyle = CL.green; ctx.lineWidth = 2;
+          ctx.strokeRect(xs[outPanel] + cx2 * cell, oy + cy2 * cell, cell, cell);
+        }
+
+        drawMat(ctx, SE[se], seX, 100, 30, { bg: v => v ? ON : OFF, fg: v => v ? '#fff' : CL.mut });
+        frame(ctx, seX, 100, 90, 90, 'Structuring element');
+        ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.strokeRect(seX + 30, 100 + 30, 30, 30);
+        note(ctx, 'กรอบแดงคือจุดยึด', seX, 208, CL.mut, 11);
+
+        const n0 = count(src), n1 = count(step1), nf = two ? count(step2) : n1;
+        let cx = 16;
+        cx += chip(ctx, 'วัตถุตั้งต้น ' + n0, cx, 342, CL.cream) + 8;
+        if (two) cx += chip(ctx, 'หลังขั้นที่ 1 ' + n1, cx, 342, CL.tan) + 8;
+        cx += chip(ctx, 'ผลลัพธ์ ' + nf, cx, 342, CL.lime) + 8;
+        cx += chip(ctx, (nf - n0 >= 0 ? '+' : '') + (nf - n0) + ' พิกเซล', cx, 342, nf >= n0 ? CL.green : CL.dark, '#fff') + 8;
+        chip(ctx, (two ? 'ขั้นที่ ' + (phase + 1) + ' จาก 2 · ' : '') + 'ช่องที่ ' + Math.min(idx + 1, TOTAL) + ' จาก ' + TOTAL, cx, 342, CL.tan);
+
+        const explain = ['ให้ผลเป็น 1 เมื่อทุกตำแหน่งของ SE ทับกับ 1 ทั้งหมด จุดวัตถุเดี่ยว ๆ จึงหายไป',
+          'ให้ผลเป็น 1 เมื่อมีอย่างน้อยหนึ่งตำแหน่งของ SE ทับกับ 1 รูเล็ก ๆ จึงถูกอุด',
+          'กัดก่อนเพื่อลบจุดรบกวน แล้วพองกลับเพื่อคืนขนาดวัตถุหลัก',
+          'พองก่อนเพื่ออุดรูและเชื่อมรอยขาด แล้วกัดกลับเพื่อคืนขนาด'][op];
+        note(ctx, explain, 16, 372);
+        note(ctx, 'สีดำ = 1 (วัตถุ)   สีขาว = 0 (พื้นหลัง)   ช่องสีครีมคือส่วนที่ยังไม่คำนวณ' + (two ? '   ขั้นที่ 2 ใช้ผลของขั้นที่ 1 เป็นภาพเข้า' : ''), 16, 62);
+      }
+
+      reg(cv, () => {
+        if (playing && ++tick % 2 === 0) {
+          if (idx < TOTAL) idx++;
+          else if (op > 1 && phase === 0) { phase = 1; idx = 0; }
+          else if (tick % 90 === 0) { idx = 0; phase = 0; }
+        }
+        render();
+      });
+    })();
+    /* ============ 3.6 Edge detection ============ */
+    (function () {
+      const cv = document.getElementById('cv-edge'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-edge');
+      const W = 190, H = 143, g0 = grayAt(W, H);
+      const KX = [[-1, 0, 1, -2, 0, 2, -1, 0, 1], [-1, 0, 1, -1, 0, 1, -1, 0, 1], [-3, 0, 3, -10, 0, 10, -3, 0, 3]];
+      const KY = [[-1, -2, -1, 0, 0, 0, 1, 2, 1], [-1, -1, -1, 0, 0, 0, 1, 1, 1], [-3, -10, -3, 0, 0, 0, 3, 10, 3]];
+      const NAMES = ['Sobel', 'Prewitt', 'Scharr'];
+      let op = 0, T = 60, smooth = true, dircol = false, dirty = true;
+      const gx = new Int32Array(W * H), gy = new Int32Array(W * H);
+      const bx = new Uint8ClampedArray(W * H), by = new Uint8ClampedArray(W * H), bm = new Uint8ClampedArray(W * H);
+      const buf = new Uint8ClampedArray(W * H * 4);
+      seg(host, NAMES, k => { op = k; dirty = true; }, 0);
+      slider(host, 'เกณฑ์ตัดขอบ', 0, 255, 60, 1, v => { T = v; dirty = true; });
+      toggle(host, 'เบลอก่อนหาขอบ', true, v => { smooth = v; dirty = true; });
+      toggle(host, 'ระบายสีตามทิศทางขอบ', false, v => { dircol = v; dirty = true; });
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 380);
+        const gk = gaussKernel(3, 1);
+        const g = smooth ? conv(g0, W, H, gk.k, 3, gk.div) : g0;
+        const kx = KX[op], ky = KY[op];
+        let mxg = 1, edges = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          let sx = 0, sy = 0, p = 0;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+            const yy = Math.min(H - 1, Math.max(0, y + j)), xx = Math.min(W - 1, Math.max(0, x + i));
+            const v = g[yy * W + xx]; sx += v * kx[p]; sy += v * ky[p]; p++;
+          }
+          const i2 = y * W + x;
+          gx[i2] = sx; gy[i2] = sy;
+          const m = Math.abs(sx) + Math.abs(sy); if (m > mxg) mxg = m;
+        }
+        const norm = op === 2 ? 8 : 4;
+        for (let i = 0; i < W * H; i++) {
+          bx[i] = cl255(Math.round(Math.abs(gx[i]) / norm));
+          by[i] = cl255(Math.round(Math.abs(gy[i]) / norm));
+          const m = Math.round((Math.abs(gx[i]) + Math.abs(gy[i])) / norm);
+          bm[i] = m > T ? 255 : 0; if (m > T) edges++;
+        }
+        blit(ctx, gcan(g, W, H), 28, 62, W, H); frame(ctx, 28, 62, W, H, smooth ? 'ภาพเข้า (เบลอแล้ว)' : 'ภาพเข้า');
+        blit(ctx, gcan(bx, W, H), 238, 62, W, H); frame(ctx, 238, 62, W, H, '|Gx| ขอบแนวตั้ง');
+        blit(ctx, gcan(by, W, H), 448, 62, W, H); frame(ctx, 448, 62, W, H, '|Gy| ขอบแนวนอน');
+        if (dircol) {
+          for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+            if (bm[i]) {
+              let a = Math.atan2(gy[i], gx[i]) * 180 / Math.PI; if (a < 0) a += 180;
+              const c = hsvRgb(Math.round(a * 2), 70, 92);
+              buf[j] = c[0]; buf[j + 1] = c[1]; buf[j + 2] = c[2];
+            } else { buf[j] = 42; buf[j + 1] = 74; buf[j + 2] = 53; }
+            buf[j + 3] = 255;
+          }
+          blit(ctx, rcan(buf, W, H), 658, 62, W, H);
+        } else blit(ctx, gcan(bm, W, H), 658, 62, W, H);
+        frame(ctx, 658, 62, W, H, dircol ? 'ขอบระบายตามทิศทาง' : 'ขอบหลังตัดเกณฑ์');
+
+        const mat = k => [[k[0], k[1], k[2]], [k[3], k[4], k[5]], [k[6], k[7], k[8]]];
+        const paint = { bg: v => v === 0 ? CL.cream : (v > 0 ? 'rgba(33,122,75,' + Math.min(1, 0.25 + Math.abs(v) / 12) + ')' : 'rgba(192,57,43,' + Math.min(1, 0.25 + Math.abs(v) / 12) + ')'), fg: () => CL.dark };
+        drawMat(ctx, mat(kx), 28, 250, 34, paint); frame(ctx, 28, 250, 102, 102, NAMES[op] + ' Gx');
+        drawMat(ctx, mat(ky), 168, 250, 34, paint); frame(ctx, 168, 250, 102, 102, NAMES[op] + ' Gy');
+        mono(ctx, 'G = |Gx| + |Gy|', 300, 272, 15, CL.dark, 600);
+        mono(ctx, 'ทิศทางขอบ = arctan(Gy ÷ Gx)', 300, 296, 12, CL.mut);
+        note(ctx, 'ผลรวมน้ำหนักของเคอร์เนล = 0 ทุกตัว บริเวณที่สีสม่ำเสมอจึงให้ผลลัพธ์ 0 คือไม่มีขอบ', 300, 322);
+        note(ctx, 'เบลอก่อนช่วยมาก เพราะอนุพันธ์ขยาย noise ให้แรงขึ้นเสมอ', 300, 344);
+        let cx = 560;
+        cx += chip(ctx, 'พิกเซลที่เป็นขอบ ' + edges.toLocaleString('en-US'), cx, 268, CL.green, '#fff') + 8;
+        chip(ctx, Math.round(edges / (W * H) * 100) + '% ของภาพ', cx, 268, CL.lime);
+        mono(ctx, 'ค่าเกรเดียนต์สูงสุดที่พบ ' + Math.round(mxg / norm), 560, 300, 12, CL.dark, 600);
+        note(ctx, 'เกณฑ์ต่ำไปจะได้ขอบปลอมจาก noise  เกณฑ์สูงไปขอบจะขาดเป็นท่อน ๆ', 300, 366);
+      }
+      function hsvRgb(h, s, v) {
+        s /= 100; v /= 100;
+        const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+        return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+      }
+      reg(cv, () => { if (dirty) { render(); dirty = false; } });
+    })();
+
+    /* ============ 4.1 Contour tracing ============ */
+    (function () {
+      const cv = document.getElementById('cv-contour'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-contour');
+      const GW = 44, GH = 30, cell = 8;
+      const mask = new Uint8Array(GW * GH);
+      function build(shape) {
+        mask.fill(0);
+        const cx = 21, cy = 15;
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          const dx = x - cx, dy = (y - cy) * 1.15, a = Math.atan2(dy, dx), r = Math.sqrt(dx * dx + dy * dy);
+          let R;
+          if (shape === 0) R = 10 + 2.4 * Math.sin(a * 5);
+          else if (shape === 1) R = 9 + 3.6 * Math.cos(a * 3);
+          else R = 11 * Math.pow(Math.abs(Math.cos(a)), 0.6) + 0;
+          if (shape === 2) R = 10 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) * 0.72;
+          if (r <= R) mask[y * GW + x] = 1;
+        }
+        if (shape === 1) for (let y = 12; y < 18; y++) for (let x = 19; x < 24; x++) mask[y * GW + x] = 0;
+      }
+      const DIRS = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1]];
+      let pts = [], codes = [], step = 0, playing = true, tick = 0, shape = 0, area = 0;
+      function trace() {
+        pts = []; codes = []; area = 0;
+        for (let i = 0; i < mask.length; i++) if (mask[i]) area++;
+        let s = -1;
+        for (let i = 0; i < mask.length; i++) if (mask[i]) { s = i; break; }
+        if (s < 0) return;
+        const sx = s % GW, sy = (s / GW) | 0;
+        let cx = sx, cy = sy, dir = 7, guard = 0;
+        pts.push([cx, cy]);
+        while (guard++ < GW * GH * 4) {
+          let found = false;
+          for (let k = 0; k < 8; k++) {
+            const d = (dir + 6 + k) % 8, nx = cx + DIRS[d][0], ny = cy + DIRS[d][1];
+            if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || !mask[ny * GW + nx]) continue;
+            codes.push(d); cx = nx; cy = ny; dir = d; pts.push([cx, cy]); found = true; break;
+          }
+          if (!found || (cx === sx && cy === sy)) break;
+        }
+      }
+      build(0); trace();
+      seg(host, ['ดาวห้าแฉก', 'ใบไม้มีรู', 'สี่เหลี่ยม'], k => { shape = k; build(k); trace(); step = 0; }, 0);
+      toggle(host, 'เดินตามขอบอัตโนมัติ', true, v => playing = v);
+      btn(host, 'เริ่มใหม่', () => step = 0);
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 380);
+        const ox = 24, oy = 74;
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          ctx.fillStyle = mask[y * GW + x] ? CL.lime : CL.dark;
+          ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+          ctx.strokeStyle = 'rgba(239,233,218,.12)';
+          ctx.strokeRect(ox + x * cell + 0.5, oy + y * cell + 0.5, cell - 1, cell - 1);
+        }
+        frame(ctx, ox, oy, GW * cell, GH * cell, 'ภาพไบนารีและเส้นคอนทัวร์ที่กำลังเดิน');
+        const n = Math.min(step, pts.length);
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 2.5; ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const X = ox + pts[i][0] * cell + cell / 2, Y = oy + pts[i][1] * cell + cell / 2;
+          i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+        }
+        ctx.stroke();
+        for (let i = 0; i < n; i++) {
+          ctx.fillStyle = i === 0 ? '#c0392b' : CL.cream;
+          ctx.beginPath(); ctx.arc(ox + pts[i][0] * cell + cell / 2, oy + pts[i][1] * cell + cell / 2, i === 0 ? 3.5 : 1.6, 0, 7); ctx.fill();
+        }
+        if (n > 0 && n < pts.length) {
+          const p = pts[n - 1];
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+          ctx.strokeRect(ox + p[0] * cell - 1, oy + p[1] * cell - 1, cell + 2, cell + 2);
+        }
+
+        const px = 420, py = 74;
+        ctx.fillStyle = CL.cream; roundRect(ctx, px, py, 190, 190, 12); ctx.fill();
+        title(ctx, 'รหัสทิศทาง (chain code)', px + 14, py + 24);
+        const ccx = px + 95, ccy = py + 108;
+        ctx.strokeStyle = CL.line; ctx.beginPath(); ctx.arc(ccx, ccy, 58, 0, 7); ctx.stroke();
+        const last = n > 1 ? codes[n - 2] : -1;
+        for (let d = 0; d < 8; d++) {
+          const X = ccx + DIRS[d][0] * 58, Y = ccy + DIRS[d][1] * 58;
+          ctx.fillStyle = d === last ? CL.green : CL.white;
+          ctx.beginPath(); ctx.arc(X, Y, 15, 0, 7); ctx.fill();
+          ctx.strokeStyle = CL.line; ctx.stroke();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = FM(13, 600); ctx.fillStyle = d === last ? '#fff' : CL.dark;
+          ctx.fillText(String(d), X, Y + 1);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        }
+        mono(ctx, 'ทิศล่าสุด ' + (last >= 0 ? last : '-'), px + 14, py + 178, 12, CL.green, 600);
+
+        const tx = 630;
+        ctx.fillStyle = CL.cream; roundRect(ctx, tx, py, 222, 190, 12); ctx.fill();
+        title(ctx, 'ลำดับรหัสที่บันทึกได้', tx + 14, py + 24);
+        const shown = codes.slice(0, Math.max(0, n - 1));
+        const tail = shown.slice(-90);
+        ctx.font = FM(12, 600); ctx.fillStyle = CL.dark;
+        for (let i = 0; i < tail.length; i++) {
+          const r = (i / 15) | 0, c = i % 15;
+          ctx.fillStyle = i === tail.length - 1 ? CL.green : CL.dark;
+          ctx.fillText(String(tail[i]), tx + 14 + c * 14, py + 48 + r * 20);
+        }
+        mono(ctx, 'เก็บแล้ว ' + shown.length + ' รหัส', tx + 14, py + 178, 12, CL.mut);
+
+        let cx = 24;
+        cx += chip(ctx, 'จุดบนคอนทัวร์ ' + Math.max(0, pts.length - 1), cx, 336, CL.green, '#fff') + 8;
+        cx += chip(ctx, 'พื้นที่วัตถุ ' + area + ' px', cx, 336, CL.lime) + 8;
+        cx += chip(ctx, 'ความยาวขอบโดยประมาณ ' + Math.round(codes.reduce((a, d) => a + (d % 2 ? 14 : 10), 0) / 10) + ' px', cx, 336, CL.cream) + 8;
+        chip(ctx, 'เดินไปแล้ว ' + n + ' จุด', cx, 336, CL.tan);
+        note(ctx, 'ทิศทแยงยาวกว่าทิศตรงประมาณ 1.4 เท่า เวลาคำนวณเส้นรอบรูปจึงถ่วงน้ำหนักต่างกัน (ใช้ 14 กับ 10 แล้วหาร 10)', 24, 366);
+        note(ctx, 'จุดแดงคือจุดเริ่มต้น เลือกจากพิกเซลวัตถุตัวแรกที่สแกนเจอ  ขอบด้านในของรูจะไม่ถูกเดินในรอบนี้', 24, 60);
+      }
+      reg(cv, () => {
+        if (playing && ++tick % 2 === 0) {
+          step++;
+          if (step > pts.length + 30) step = 0;
+        }
+        render();
+      });
+    })();
+    /* ============ 5.1 Median filter ============ */
+    (function () {
+      const cv = document.getElementById('cv-median'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-median');
+      const N = 7, base = grayAt(N, N), M = [];
+      const r1 = rnd(99);
+      for (let r = 0; r < N; r++) {
+        const row = [];
+        for (let c = 0; c < N; c++) {
+          let v = base[r * N + c];
+          const p = r1(); if (p < 0.10) v = 0; else if (p > 0.90) v = 255;
+          row.push(v);
+        }
+        M.push(row);
+      }
+      const IW = 98, IH = 74, clean = grayAt(IW, IH);
+      const noisy = new Uint8ClampedArray(IW * IH);
+      const r2 = rnd(5), sp = new Float32Array(IW * IH);
+      for (let i = 0; i < sp.length; i++) sp[i] = r2();
+      let amt = 12, idx = 0, tick = 0, playing = true, dirty = true;
+      slider(host, 'สัดส่วน noise (%)', 0, 40, 12, 1, v => { amt = v; dirty = true; });
+      toggle(host, 'เดินหน้าต่างอัตโนมัติ', true, v => playing = v);
+      btn(host, 'เริ่มใหม่', () => { idx = 0; dirty = true; });
+
+      function at(r, c) { return M[Math.min(N - 1, Math.max(0, r))][Math.min(N - 1, Math.max(0, c))]; }
+      function medianOf(a) { return a.slice().sort((x, y) => x - y)[4]; }
+      function render() {
+        ctx.clearRect(0, 0, 880, 360);
+        const out = [];
+        for (let r = 0; r < N; r++) {
+          const row = [];
+          for (let c = 0; c < N; c++) {
+            const w = [];
+            for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) w.push(at(r + j, c + i));
+            row.push(medianOf(w));
+          }
+          out.push(row);
+        }
+        const cr = (idx / N) | 0, cc = idx % N;
+        drawMat(ctx, M, 24, 80, 26, { bg: (v, r, c) => (v === 0 || v === 255) && Math.abs(r - cr) > 1 ? (v ? '#f2f0e6' : '#1a1a1a') : 'rgb(' + v + ',' + v + ',' + v + ')' });
+        frame(ctx, 24, 80, N * 26, N * 26, 'ภาพเข้าที่มี salt & pepper');
+        ctx.strokeStyle = CL.green; ctx.lineWidth = 3; ctx.strokeRect(24 + (cc - 1) * 26, 80 + (cr - 1) * 26, 78, 78);
+
+        const win = [];
+        for (let j = -1; j <= 1; j++) { const wr = []; for (let i = -1; i <= 1; i++) wr.push(at(cr + j, cc + i)); win.push(wr); }
+        drawMat(ctx, win, 270, 90, 34); frame(ctx, 270, 90, 102, 102, 'ค่าใน 9 ช่อง');
+        const flat = [].concat.apply([], win), srt = flat.slice().sort((a, b) => a - b), med = srt[4];
+        title(ctx, 'เรียงจากน้อยไปมากแล้วหยิบตัวที่ 5', 270, 208);
+        for (let i = 0; i < 9; i++) {
+          const x = 270 + i * 30;
+          ctx.fillStyle = i === 4 ? CL.green : CL.white;
+          ctx.fillRect(x, 218, 28, 28);
+          ctx.strokeStyle = i === 4 ? CL.green : CL.line; ctx.lineWidth = i === 4 ? 2 : 1;
+          ctx.strokeRect(x + 0.5, 218.5, 27, 27);
+          ctx.textAlign = 'center'; ctx.font = FM(11, 600);
+          ctx.fillStyle = i === 4 ? '#fff' : CL.dark;
+          ctx.fillText(String(srt[i]), x + 14, 236); ctx.textAlign = 'left';
+        }
+        mono(ctx, 'มีเดียน = ' + med + '   (ค่าเดิมตรงกลางคือ ' + at(cr, cc) + ')', 270, 270, 13, CL.green, 600);
+
+        const shown = out.map((row, r) => row.map((v, c) => (r * N + c) <= idx ? v : -1));
+        drawMat(ctx, shown, 600, 80, 26, { bg: v => v < 0 ? CL.cream : 'rgb(' + v + ',' + v + ',' + v + ')', fmt: v => v < 0 ? '' : v });
+        frame(ctx, 600, 80, N * 26, N * 26, 'ผลลัพธ์หลังมีเดียน');
+
+        for (let i = 0; i < clean.length; i++) {
+          const p = sp[i] * 100;
+          noisy[i] = p < amt / 2 ? 0 : (p > 100 - amt / 2 ? 255 : clean[i]);
+        }
+        const gk = gaussKernel(3, 1);
+        const gb = conv(noisy, IW, IH, gk.k, 3, gk.div);
+        const md = new Uint8ClampedArray(IW * IH), w9 = new Array(9);
+        for (let y = 0; y < IH; y++) for (let x = 0; x < IW; x++) {
+          let p = 0;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+            const yy = Math.min(IH - 1, Math.max(0, y + j)), xx = Math.min(IW - 1, Math.max(0, x + i));
+            w9[p++] = noisy[yy * IW + xx];
+          }
+          md[y * IW + x] = w9.slice().sort((a, b) => a - b)[4];
+        }
+        blit(ctx, gcan(noisy, IW, IH), 24, 284, IW, IH); frame(ctx, 24, 284, IW, IH, 'มี noise');
+        blit(ctx, gcan(gb, IW, IH), 140, 284, IW, IH); frame(ctx, 140, 284, IW, IH, 'Gaussian');
+        blit(ctx, gcan(md, IW, IH), 256, 284, IW, IH); frame(ctx, 256, 284, IW, IH, 'Median');
+        let e1 = 0, e2 = 0;
+        for (let i = 0; i < clean.length; i++) { e1 += Math.abs(gb[i] - clean[i]); e2 += Math.abs(md[i] - clean[i]); }
+        mono(ctx, 'ถ้าใช้ค่าเฉลี่ยจะได้ ' + Math.round(flat.reduce((a, b) => a + b, 0) / 9) + ' ซึ่งถูกค่าสุดโต่งดึงไปด้วย', 380, 300, 12, CL.mut);
+        mono(ctx, 'ความคลาดเคลื่อนเฉลี่ย  Gaussian ' + Math.round(e1 / clean.length) + '   Median ' + Math.round(e2 / clean.length), 380, 322, 12, CL.dark, 600);
+        note(ctx, 'มีเดียนไม่สร้างค่าใหม่ขึ้นเอง เพราะเลือกจากค่าที่มีอยู่จริงในหน้าต่าง ขอบจึงยังคม', 380, 344);
+        note(ctx, 'จุดขาวจุดดำที่โดดออกมาคือ noise แบบ salt & pepper ซึ่งเกิดจากเซนเซอร์หรือการส่งข้อมูลผิดพลาด', 24, 62);
+      }
+      reg(cv, () => {
+        if (playing && ++tick % 7 === 0) { idx = (idx + 1) % (N * N); dirty = true; }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+
+    /* ============ 5.2 Connected component labeling ============ */
+    (function () {
+      const cv = document.getElementById('cv-ccl'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-ccl');
+      const GW = 44, GH = 30, cell = 7;
+      let mask = new Uint8Array(GW * GH), lab = new Int16Array(GW * GH), order = [], comps = [];
+      let seedv = 3, minArea = 4, step = 0, playing = true, conn8 = true;
+      function build() {
+        mask = new Uint8Array(GW * GH);
+        const r = rnd(seedv);
+        for (let k = 0; k < 7; k++) {
+          const cx = 4 + r() * (GW - 8), cy = 4 + r() * (GH - 8), rad = 2 + r() * 3.4;
+          for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+            const d = Math.hypot(x - cx, (y - cy) * 1.1);
+            if (d <= rad) mask[y * GW + x] = 1;
+          }
+        }
+        for (let i = 0; i < mask.length; i++) if (r() < 0.02) mask[i] = 1;
+      }
+      function label() {
+        lab = new Int16Array(GW * GH); order = []; comps = [];
+        let L = 0;
+        const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], D8 = D4.concat([[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+        const D = conn8 ? D8 : D4;
+        for (let s = 0; s < mask.length; s++) {
+          if (!mask[s] || lab[s]) continue;
+          L++; const q = [s]; lab[s] = L; let n = 0;
+          while (q.length) {
+            const p = q.shift(); n++; order.push([p, L]);
+            const x = p % GW, y = (p / GW) | 0;
+            for (const d of D) {
+              const nx = x + d[0], ny = y + d[1];
+              if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+              const j = ny * GW + nx;
+              if (mask[j] && !lab[j]) { lab[j] = L; q.push(j); }
+            }
+          }
+          comps.push({ id: L, area: n });
+        }
+      }
+      build(); label();
+      slider(host, 'พื้นที่ขั้นต่ำ (px)', 1, 40, 4, 1, v => minArea = v);
+      seg(host, ['เชื่อม 8 ทิศ', 'เชื่อม 4 ทิศ'], k => { conn8 = !k; label(); step = 0; }, 0);
+      btn(host, 'สุ่มภาพใหม่', () => { seedv = Math.floor(Math.random() * 9999) + 1; build(); label(); step = 0; });
+      toggle(host, 'เล่นอัตโนมัติ', true, v => playing = v);
+
+      function colorOf(L) {
+        const h = (L * 67) % 360;
+        const s = 0.62, v = 0.82, c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+        return 'rgb(' + Math.round((r + m) * 255) + ',' + Math.round((g + m) * 255) + ',' + Math.round((b + m) * 255) + ')';
+      }
+      function render() {
+        ctx.clearRect(0, 0, 880, 330);
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          ctx.fillStyle = mask[y * GW + x] ? CL.lime : CL.dark;
+          ctx.fillRect(24 + x * cell, 70 + y * cell, cell, cell);
+        }
+        frame(ctx, 24, 70, GW * cell, GH * cell, 'ภาพไบนารีหลัง binarization');
+        ctx.fillStyle = CL.dark; ctx.fillRect(360, 70, GW * cell, GH * cell);
+        const n = Math.min(step, order.length);
+        const seen = {};
+        for (let i = 0; i < n; i++) {
+          const p = order[i][0], L = order[i][1];
+          seen[L] = (seen[L] || 0) + 1;
+          const x = p % GW, y = (p / GW) | 0;
+          ctx.fillStyle = colorOf(L);
+          ctx.fillRect(360 + x * cell, 70 + y * cell, cell, cell);
+        }
+        if (n > 0 && n < order.length) {
+          const p = order[n - 1][0], x = p % GW, y = (p / GW) | 0;
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(360 + x * cell - 1, 70 + y * cell - 1, cell + 2, cell + 2);
+        }
+        frame(ctx, 360, 70, GW * cell, GH * cell, 'ติดป้ายวัตถุทีละก้อน');
+
+        const px = 700;
+        ctx.fillStyle = CL.cream; roundRect(ctx, px, 62, 152, 226, 12); ctx.fill();
+        title(ctx, 'วัตถุที่พบ', px + 14, 86);
+        const list = comps.filter(c => (seen[c.id] || 0) > 0);
+        list.slice(0, 8).forEach((c, i) => {
+          const y = 104 + i * 22;
+          ctx.fillStyle = colorOf(c.id); ctx.fillRect(px + 14, y - 9, 12, 12);
+          mono(ctx, '#' + c.id, px + 32, y, 11, CL.dark, 600);
+          ctx.textAlign = 'right';
+          mono(ctx, (seen[c.id] || 0) + ' px', px + 138, y, 11, (c.area >= minArea ? CL.dark : '#c0392b'));
+          ctx.textAlign = 'left';
+        });
+        if (list.length > 8) note(ctx, 'และอีก ' + (list.length - 8) + ' ก้อน', px + 14, 104 + 8 * 22, CL.mut, 11);
+        const keep = comps.filter(c => c.area >= minArea).length;
+        let cx = 24;
+        cx += chip(ctx, 'พบทั้งหมด ' + comps.length + ' ก้อน', cx, 306, CL.green, '#fff') + 8;
+        cx += chip(ctx, 'ผ่านเกณฑ์พื้นที่ ' + keep + ' ก้อน', cx, 306, CL.lime) + 8;
+        cx += chip(ctx, 'ถูกกรองทิ้ง ' + (comps.length - keep) + ' ก้อน', cx, 306, CL.tan) + 8;
+        chip(ctx, 'ก้อนใหญ่สุด ' + Math.max.apply(null, comps.map(c => c.area)) + ' px', cx, 306, CL.cream);
+        note(ctx, 'เชื่อม 8 ทิศจะนับพิกเซลที่แตะกันแค่มุมว่าเป็นก้อนเดียวกัน ส่วน 4 ทิศต้องแตะกันเป็นด้านเท่านั้น ผลจึงต่างกัน', 24, 62);
+      }
+      reg(cv, () => {
+        if (playing) {
+          step += 6;
+          if (step > order.length + 90) step = 0;
+        }
+        render();
+      });
+    })();
+
+    /* ============ 5.3 Bit-plane slicing ============ */
+    (function () {
+      const cv = document.getElementById('cv-bit'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-bit');
+      const W = 150, H = 113, g = grayAt(W, H);
+      const PW = 100, PH = 75, gp = grayAt(PW, PH);
+      const plane = new Uint8ClampedArray(PW * PH), rec = new Uint8ClampedArray(W * H);
+      let keep = 8, hi = 7, tick = 0, dirty = true, cycling = true;
+      slider(host, 'ใช้บิตสูงกี่บิต', 1, 8, 8, 1, v => { keep = v; dirty = true; });
+      toggle(host, 'ไล่ไฮไลต์ระนาบ', true, v => cycling = v);
+
+      function render() {
+        ctx.clearRect(0, 0, 880, 300);
+        blit(ctx, gcan(g, W, H), 24, 40, W, H); frame(ctx, 24, 40, W, H, 'ภาพต้นฉบับ 8 bit');
+        const m = keep >= 8 ? 255 : (255 << (8 - keep)) & 255;
+        for (let i = 0; i < g.length; i++) rec[i] = g[i] & m;
+        blit(ctx, gcan(rec, W, H), 24, 172, W, H);
+        frame(ctx, 24, 172, W, H, 'เก็บบิตสูง ' + keep + ' บิต');
+        for (let b = 7; b >= 0; b--) {
+          const k = 7 - b, col = k % 4, row = (k / 4) | 0;
+          const x = 196 + col * 118, y = 50 + row * 118;
+          for (let i = 0; i < gp.length; i++) plane[i] = (gp[i] >> b) & 1 ? 255 : 0;
+          blit(ctx, gcan(plane, PW, PH), x, y, PW, PH);
+          const on = b === hi && cycling;
+          ctx.strokeStyle = on ? CL.green : CL.line; ctx.lineWidth = on ? 3 : 1;
+          ctx.strokeRect(x - 0.5, y - 0.5, PW + 1, PH + 1);
+          mono(ctx, 'bit ' + b + '  (น้ำหนัก ' + (1 << b) + ')', x, y - 8, 11, b >= 8 - keep ? CL.green : CL.mut, 600);
+          if (b < 8 - keep) { ctx.fillStyle = 'rgba(239,233,218,.72)'; ctx.fillRect(x, y, PW, PH); }
+        }
+        const px = 680, i0 = ((H * 0.55) | 0) * W + ((W * 0.5) | 0), v = g[i0];
+        ctx.fillStyle = CL.cream; roundRect(ctx, px, 190, 172, 84, 12); ctx.fill();
+        mono(ctx, 'ตัวอย่างค่าพิกเซล = ' + v, px + 14, 212, 12, CL.dark, 600);
+        for (let b = 7; b >= 0; b--) {
+          const on = (v >> b) & 1, x = px + 14 + (7 - b) * 19;
+          ctx.fillStyle = on ? CL.green : CL.white;
+          ctx.fillRect(x, 222, 17, 22);
+          ctx.strokeStyle = CL.line; ctx.strokeRect(x + 0.5, 222.5, 16, 21);
+          ctx.textAlign = 'center'; ctx.font = FM(11, 600); ctx.fillStyle = on ? '#fff' : CL.mut;
+          ctx.fillText(String(on), x + 8, 237); ctx.textAlign = 'left';
+        }
+        mono(ctx, 'เก็บ ' + keep + ' บิต = ' + Math.round(W * H * keep / 8) + ' byte  (เต็ม ' + Math.round(W * H) + ' byte)', px + 14, 262, 11, CL.mut);
+        note(ctx, 'ระนาบบิตสูงยังพอมองออกว่าเป็นภาพอะไร ส่วนระนาบบิตต่ำเป็นลวดลายคล้ายสัญญาณรบกวน จึงตัดทิ้งได้โดยตาแทบไม่รู้สึก', 24, 292);
+      }
+      reg(cv, () => {
+        if (cycling && ++tick % 30 === 0) { hi = (hi + 7) % 8; dirty = true; }
+        if (dirty) { render(); dirty = false; }
+      });
+    })();
+
+    startLoop();
+  </script>
+</body>
+
+</html>
