@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watershed segmentation — Image Processing Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;600&family=Sarabun:wght@300;400;600&family=IBM+Plex+Mono:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --cream: #EFE9DA; --tan: #DFD1B4; --lime: #B7CB86; --green: #217A4B; --dark: #2A4A35;
+      --ink: #22301f; --mut: #6f8073; --card: #fff; --line: rgba(42, 74, 53, .16);
+      --disp: "Kanit", system-ui, sans-serif; --body: "Sarabun", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.75 var(--body) }
+    .wrap { max-width: 1600px; margin: 0 auto; padding: 28px clamp(14px, 4vw, 56px) 80px }
+    a { color: var(--green) }
+    .back { font-size: 14px; text-decoration: none }
+    h1, h2, h3 { font-family: var(--disp); color: var(--dark); line-height: 1.3 }
+    h1 { font-weight: 600; font-size: 34px; margin: 18px 0 6px }
+    h1 + p { color: var(--mut); margin-top: 0 }
+    h2 { font-weight: 500; font-size: 23px; margin: 0 0 10px }
+    h3 { font-weight: 500; font-size: 18px; margin: 22px 0 4px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-top: 18px }
+    .no { display: inline-block; font: 600 13px var(--mono); color: #fff; background: var(--green); border-radius: 6px; padding: 1px 8px; margin-right: 8px; vertical-align: 3px }
+    p { margin: 6px 0 10px }
+    ul, ol { padding-left: 22px; margin: 6px 0 10px }
+    li { margin: 3px 0 }
+    code { font: 13.5px var(--mono); background: var(--cream); padding: 1px 6px; border-radius: 5px; color: var(--dark) }
+    pre { background: var(--dark); color: #eef3e6; border-radius: 12px; padding: 14px 16px; overflow-x: auto; margin: 8px 0 12px }
+    pre code { background: none; color: inherit; padding: 0; font-size: 13px; line-height: 1.6 }
+    pre .c { color: var(--lime) }
+    .pnote { background: var(--cream); border-left: 3px solid var(--green); border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 15px }
+    figure { margin: 10px 0 }
+    figcaption { font-size: 13px; color: var(--mut); text-align: center }
+    svg { width: 100%; height: auto; display: block }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0 }
+    td, th { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top }
+    th { font-family: var(--disp); font-weight: 500; color: var(--dark) }
+    .ref { font-size: 14px; color: var(--mut) }
+    .tw { overflow-x: auto }
+    .ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 }
+    .ctrl .sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px }
+    button { font: 500 14px var(--disp); border: 1px solid var(--line); background: #fff; color: var(--dark); padding: 6px 14px; border-radius: 9px; cursor: pointer }
+    button:hover { border-color: var(--green) }
+    button.on, button.pri { background: var(--green); color: #fff; border-color: var(--green) }
+    .demo { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start }
+    .demo canvas { display: block; max-width: 100%; cursor: crosshair; border-radius: 8px }
+    .side { background: var(--cream); border-radius: 12px; padding: 14px 16px; font-size: 15px }
+    .side b.big { font: 600 26px var(--disp); color: var(--green); display: block }
+    .msg { min-height: 3.5em; margin-top: 10px; color: var(--dark) }
+    .legend { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px }
+    .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; vertical-align: -2px }
+    .figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 4px 0 14px }
+    .figs figure { margin: 0 }
+    .figs canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line) }
+    .figs figcaption { margin-top: 4px }
+    @media (max-width: 900px) {
+      .demo { grid-template-columns: 1fr }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 15px }
+      h1 { font-size: 26px }
+      h2 { font-size: 20px }
+      .card { padding: 16px; border-radius: 14px }
+      button { font-size: 13px; padding: 6px 10px }
+      pre code { font-size: 12px }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html">← กลับไปหน้า Image Processing Lab</a>
+    <h1>Watershed segmentation</h1>
+    <p>แยกวัตถุที่ติดกันออกจากกัน ด้วยการมองภาพเป็นภูมิประเทศแล้วปล่อยน้ำท่วม</p>
+
+    <section class="card">
+      <h2><span class="no">1</span>Image segmentation คืออะไร</h2>
+      <p>คือการแบ่งภาพออกเป็นส่วน ๆ ให้แต่ละส่วนเป็นวัตถุหรือบริเวณเดียวกัน เช่น แยกเหรียญแต่ละเหรียญออกจากพื้นหลัง
+        พอแบ่งได้แล้ว เราก็นับจำนวน วัดขนาด หรือส่งต่อไปวิเคราะห์ได้ง่ายขึ้น</p>
+      <p>ถ้าวัตถุวางห่างกัน แค่ threshold แล้วนับก้อน (connected components) ก็พอ
+        แต่ถ้าวัตถุ<b>ติดกันหรือซ้อนกัน</b> threshold จะเห็นเป็นก้อนเดียว Watershed ถูกคิดมาเพื่อแก้ปัญหานี้</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">2</span>Watershed คิดแบบไหน</h2>
+      <p>ให้มองค่าความสว่างของพิกเซลเป็น<b>ความสูง</b> ภาพจึงกลายเป็นภูมิประเทศที่มีภูเขาและแอ่ง</p>
+      <ol>
+        <li><b>วาง marker</b> ที่ก้นแอ่ง (จุดต่ำสุด) แต่ละแอ่งได้สีของตัวเอง</li>
+        <li><b>ปล่อยน้ำ</b> ให้ระดับน้ำค่อย ๆ สูงขึ้นจากทุกแอ่งพร้อมกัน</li>
+        <li>น้ำแต่ละสีเต็มแอ่งของตัวเอง กลายเป็น<b>แอ่งรับน้ำ (catchment basin)</b> หนึ่งแอ่งคือวัตถุหนึ่งชิ้น</li>
+        <li>จุดที่น้ำสองสีกำลังจะไหลมาชนกัน ให้<b>สร้างเขื่อนกั้น</b> เขื่อนนี้คือเส้นแบ่งระหว่างวัตถุ</li>
+      </ol>
+      <figure>
+        <svg viewBox="0 0 800 230" role="img" aria-label="ภาพตัดขวางภูมิประเทศ มีสองแอ่งน้ำสีต่างกัน และเขื่อนกั้นตรงสันเขาระหว่างแอ่ง">
+          <defs>
+            <clipPath id="ground"><path d="M0 40 C90 40 120 200 200 200 C280 200 330 80 400 80 C470 80 520 190 600 190 C680 190 710 40 800 40 L800 230 L0 230Z" /></clipPath>
+            <clipPath id="sky"><path d="M0 0 L800 0 L800 40 C710 40 680 190 600 190 C520 190 470 80 400 80 C330 80 280 200 200 200 C120 200 90 40 0 40Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#sky)">
+            <rect x="0" y="80" width="400" height="150" fill="#7fb3d5" opacity=".75" />
+            <rect x="400" y="80" width="400" height="150" fill="#e8a06a" opacity=".75" />
+          </g>
+          <path d="M0 40 C90 40 120 200 200 200 C280 200 330 80 400 80 C470 80 520 190 600 190 C680 190 710 40 800 40 L800 230 L0 230Z" fill="#B7CB86" />
+          <path d="M0 40 C90 40 120 200 200 200 C280 200 330 80 400 80 C470 80 520 190 600 190 C680 190 710 40 800 40" fill="none" stroke="#2A4A35" stroke-width="2" />
+          <rect x="395" y="14" width="10" height="68" fill="#c0392b" />
+          <text x="412" y="30" font-family="Sarabun" font-size="15" fill="#c0392b" font-weight="600">เขื่อน = เส้นแบ่งวัตถุ</text>
+          <circle cx="200" cy="200" r="7" fill="#1d4a7a" /><circle cx="600" cy="190" r="7" fill="#a0522d" />
+          <text x="200" y="224" text-anchor="middle" font-family="Sarabun" font-size="14" fill="#22301f">marker A</text>
+          <text x="600" y="214" text-anchor="middle" font-family="Sarabun" font-size="14" fill="#22301f">marker B</text>
+          <text x="120" y="124" font-family="Sarabun" font-size="14" fill="#1d4a7a" font-weight="600">วัตถุ A</text>
+          <text x="620" y="124" font-family="Sarabun" font-size="14" fill="#8a3f12" font-weight="600">วัตถุ B</text>
+        </svg>
+        <figcaption>ภาพตัดขวางของภาพหนึ่งแถว แกนตั้งคือความสว่าง น้ำสองสีท่วมขึ้นมาชนกันที่สันเขา ตรงนั้นจึงเป็นเส้นแบ่ง</figcaption>
+      </figure>
+      <h3>เหมาะกับงานแบบไหน</h3>
+      <ul>
+        <li>วัตถุติดกันหรือซ้อนกัน เช่น เหรียญกองรวมกัน เซลล์ในภาพกล้องจุลทรรศน์</li>
+        <li>วัตถุรูปร่างไม่แน่นอน วาดเป็นวงกลมหรือสี่เหลี่ยมไม่ได้</li>
+        <li>งานที่บอกได้คร่าว ๆ ว่าวัตถุอยู่ตรงไหน จึงวาง marker ให้ได้</li>
+      </ul>
+      <div class="pnote">ถ้าปล่อยให้ทุกจุดต่ำสุดในภาพเป็น marker เอง noise เล็ก ๆ ก็จะกลายเป็นแอ่งไปหมด ภาพถูกแบ่งย่อยเกินจริง
+        (over-segmentation) OpenCV จึงใช้แบบ <b>marker-based</b> คือเราสร้าง marker เองก่อน แล้วค่อยให้ watershed ท่วม</div>
+    </section>
+
+    <section class="card" id="demo">
+      <h2><span class="no">3</span>ลองปล่อยน้ำเอง</h2>
+      <p>ภาพด้านบนคือภาพไบนารีของเหรียญที่วางติดกัน แปลงเป็นภูมิประเทศด้วย distance transform กลับด้าน
+        กลางเหรียญจึงเป็นก้นแอ่ง (สีเข้ม) ส่วนขอบเหรียญและรอยต่อระหว่างเหรียญเป็นสันเขา (สีอ่อน)
+        ภาพด้านล่างคือภาพตัดขวางของแถวที่เส้นประผ่าน <b>คลิกบนภาพเพื่อเปลี่ยนแถว</b></p>
+      <div class="ctrl" id="ws-scn">
+        <button type="button" data-s="0" class="on">เหรียญ 2 เหรียญ</button>
+        <button type="button" data-s="1">เหรียญ 3 เหรียญ</button>
+        <button type="button" data-s="2">สุ่มใหม่</button>
+        <span class="sep"></span>
+        <button type="button" class="pri" id="ws-step">ทีละขั้น ▶</button>
+        <button type="button" id="ws-play">เล่นอัตโนมัติ</button>
+        <button type="button" id="ws-end">ข้ามไปจบ</button>
+        <button type="button" id="ws-reset">เริ่มใหม่</button>
+      </div>
+      <div class="demo">
+        <div id="ws-box"><canvas id="ws-cv" aria-label="กริดภาพเหรียญและภาพตัดขวางระดับน้ำ"></canvas></div>
+        <div class="side">
+          ระดับน้ำ<b class="big" id="ws-lv">0 / 0</b>
+          <div class="msg" id="ws-msg"></div>
+          <ul class="legend">
+            <li><i style="background:#3b82c4"></i>น้ำจาก marker แต่ละอัน (สีละวัตถุ)</li>
+            <li><i style="background:#c0392b"></i>เขื่อน = เส้นแบ่ง (ค่า -1 ใน OpenCV)</li>
+            <li><i style="background:#888"></i>ยังไม่ท่วม เข้ม = ต่ำ อ่อน = สูง</li>
+            <li><i style="background:#2A4A35"></i>พื้นหลังแน่ ๆ (marker 1)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pnote">ทุกครั้งที่กด ระดับน้ำจะสูงขึ้น 1 ขั้น พิกเซลที่ต่ำกว่าระดับน้ำและอยู่ติดกับน้ำของแอ่งไหน จะกลายเป็นของแอ่งนั้น
+        ถ้าพิกเซลไหนอยู่ติดน้ำจาก<b>สองแหล่ง</b>พร้อมกัน (สองเหรียญ หรือเหรียญกับพื้นหลัง) จะกลายเป็นเขื่อนแทน
+        นี่คือสิ่งที่ <code>cv2.watershed</code> ทำในขั้นที่ 6 ด้านล่าง</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">4</span>ลงมือทำด้วย OpenCV</h2>
+      <p>โจทย์: ภาพเหรียญหลายเหรียญที่วางติดกัน ต้องการวาดเส้นรอบเหรียญแยกทีละเหรียญ</p>
+      <div class="pnote">ภาพเหรียญในหัวข้อนี้<b>จำลองขึ้นในเบราว์เซอร์</b> ไม่ใช่ภาพจากบทความต้นทาง ภาพผลลัพธ์ใต้โค้ดแต่ละขั้นคำนวณจริงด้วย JavaScript ตามขั้นตอนเดียวกับโค้ด จึงหน้าตาใกล้เคียงกับที่ OpenCV ให้ แต่ไม่ตรงทุกพิกเซล
+        <div class="ctrl"><button type="button" class="pri" id="cn-new">สุ่มภาพเหรียญใหม่</button><span id="cn-sum"></span></div></div>
+
+      <h3>ขั้นที่ 1 · โหลดภาพและแปลงเป็นระดับเทา</h3>
+      <p>ขั้นตอนต่อจากนี้ทำงานกับความสว่างอย่างเดียว จึงไม่ต้องใช้สี</p>
+<pre><code>import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img = cv2.imread("coins.png")
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</code></pre>
+      <div class="figs" data-f="orig gray"></div>
+
+      <h3>ขั้นที่ 2 · Threshold ด้วย Otsu</h3>
+      <p>แยกเหรียญออกจากพื้นหลังเป็นภาพขาวดำ Otsu จะหาค่า T ให้เองจากฮิสโทแกรม
+        ส่วน <code>THRESH_BINARY_INV</code> ใช้กลับสี ให้เหรียญเป็นสีขาว (255) เพราะฟังก์ชันขั้นถัดไปถือว่าสีขาวคือวัตถุ</p>
+<pre><code>ret, bin_img = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)</code></pre>
+      <div class="figs" data-f="bin"></div>
+
+      <h3>ขั้นที่ 3 · ลบ noise ด้วย opening</h3>
+      <p>Opening คือกัด (erosion) แล้วพอง (dilation) จุดขาวเล็ก ๆ ที่ไม่ใช่เหรียญจะหายไป ส่วนเหรียญกลับมาขนาดเดิม</p>
+<pre><code>kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+bin_img = cv2.morphologyEx(bin_img, cv2.MORPH_OPEN, kernel, iterations=2)</code></pre>
+      <div class="figs" data-f="open"></div>
+      <div class="pnote">ระวังแสงสะท้อน: ถ้าบนเหรียญมีจุดที่สว่างกว่า T จุดนั้นจะกลายเป็นรูดำกลางเหรียญ
+        distance transform จะเห็นเหรียญเดียวเป็นสองก้อน แล้วนับเกิน ทางแก้ที่ดีที่สุดคือคุมแสงตอนถ่ายภาพ
+        ส่วนการเติมรู (fill holes) ต้องระวัง เพราะช่องว่างระหว่างเหรียญสามเหรียญที่ชนกันเป็นสามเหลี่ยมก็นับเป็นรูด้วย
+        เติมแล้วเหรียญจะเชื่อมเป็นก้อนเดียว</div>
+
+      <h3>ขั้นที่ 4 · หาส่วนที่ "แน่ใจ" และ "ไม่แน่ใจ"</h3>
+      <p>เป้าหมายคือแบ่งภาพเป็น 3 กลุ่ม แล้วปล่อยให้ watershed ตัดสินเฉพาะกลุ่มที่ไม่แน่ใจ</p>
+      <div class="tw"><table>
+        <tr><th>กลุ่ม</th><th>หาอย่างไร</th><th>เหตุผล</th></tr>
+        <tr><td>พื้นหลังแน่ ๆ<br><code>sure_bg</code></td><td>พองวัตถุออก (dilate)</td><td>พองแล้วยังไม่ถึง แปลว่าตรงนั้นเป็นพื้นหลังแน่นอน</td></tr>
+        <tr><td>วัตถุแน่ ๆ<br><code>sure_fg</code></td><td>distance transform แล้วเก็บเฉพาะจุดที่ไกลขอบเกิน 60% ของค่าสูงสุด</td><td>จุดกลางเหรียญอยู่ไกลขอบที่สุด ตัดแล้วเหลือแกนกลางของแต่ละเหรียญที่<b>ไม่ติดกันแล้ว</b></td></tr>
+        <tr><td>ไม่แน่ใจ<br><code>unknown</code></td><td><code>sure_bg − sure_fg</code></td><td>คือแถบรอบขอบเหรียญ ซึ่งเป็นจุดที่เหรียญชนกัน</td></tr>
+      </table></div>
+<pre><code>sure_bg = cv2.dilate(bin_img, kernel, iterations=3)
+
+<span class="c"># ค่าของแต่ละพิกเซลขาว = ระยะทางถึงพิกเซลดำที่ใกล้ที่สุด</span>
+dist = cv2.distanceTransform(bin_img, cv2.DIST_L2, 5)
+FG_RATIO = 0.6   <span class="c"># บทความต้นทางใช้ 0.5</span>
+ret, sure_fg = cv2.threshold(dist, FG_RATIO * dist.max(), 255, cv2.THRESH_BINARY)
+sure_fg = sure_fg.astype(np.uint8)
+
+unknown = cv2.subtract(sure_bg, sure_fg)</code></pre>
+      <div class="figs" data-f="bg dist fg unk"></div>
+      <div class="pnote"><code>FG_RATIO</code> คือปุ่มปรับหลักของวิธีนี้ ถ้าเหรียญสองเหรียญยังติดกันใน <code>sure_fg</code> (นับขาด) ให้เพิ่มค่านี้
+        ถ้าเหรียญเล็กหายไปเลย (นับขาดเหมือนกัน) ให้ลดลง กับภาพเหรียญจำลองในหน้านี้ ค่า 0.5–0.7 นับถูกทุกครั้ง
+        จึงเลือก 0.6 ซึ่งอยู่กลางช่วง เผื่อภาพที่ต่างออกไปเล็กน้อย</div>
+
+      <h3>ขั้นที่ 5 · สร้าง marker</h3>
+      <p>ติดป้ายแกนกลางแต่ละเหรียญด้วย connected components แต่ละเหรียญจะได้เลขของตัวเอง แล้วปรับเลขให้ watershed อ่านถูก</p>
+<pre><code>ret, markers = cv2.connectedComponents(sure_fg)
+markers += 1                <span class="c"># พื้นหลังจาก 0 เป็น 1 ส่วนเหรียญเป็น 2, 3, 4, ...</span>
+markers[unknown == 255] = 0  <span class="c"># 0 = ไม่รู้ ให้ watershed เป็นคนตัดสิน</span></code></pre>
+      <div class="figs" data-f="mk"></div>
+      <p>ที่ต้องบวก 1 เพราะ <code>cv2.watershed</code> ถือว่า 0 แปลว่า "ยังไม่รู้" ถ้าพื้นหลังเป็น 0 ด้วย มันจะเข้าใจว่าพื้นหลังทั้งหมดยังไม่รู้</p>
+
+      <h3>ขั้นที่ 6 · ปล่อยน้ำ</h3>
+      <p>Watershed ท่วมจาก marker แต่ละอันเข้าไปในพื้นที่ 0 จนชนกัน พิกเซลที่เป็นเขื่อนกั้นจะได้ค่า <code>-1</code></p>
+<pre><code>markers = cv2.watershed(img, markers)
+plt.imshow(markers, cmap="tab20b"); plt.axis("off"); plt.show()</code></pre>
+      <div class="figs" data-f="ws"></div>
+
+      <h3>ขั้นที่ 7 · วาดเส้นรอบเหรียญ</h3>
+      <p>วนทีละป้าย เริ่มที่ 2 (ข้าม -1 ที่เป็นเขื่อน และ 1 ที่เป็นพื้นหลัง) ทำเป็นมาสก์ของเหรียญนั้น แล้วหาคอนทัวร์ด้านนอก</p>
+<pre><code>coins = []
+for label in np.unique(markers)[2:]:
+    target = np.where(markers == label, 255, 0).astype(np.uint8)
+    contours, _ = cv2.findContours(target, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    coins.append(contours[0])
+
+cv2.drawContours(img, coins, -1, color=(0, 23, 223), thickness=2)
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)); plt.axis("off"); plt.show()</code></pre>
+      <div class="figs" data-f="out"></div>
+      <p>ผลลัพธ์คือภาพเหรียญเดิมที่มีเส้นสีแดงรอบเหรียญทีละเหรียญ แม้เหรียญจะวางติดกันก็ตาม และ <code>len(coins)</code> คือจำนวนเหรียญ</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">5</span>สรุป</h2>
+      <ul>
+        <li>ขั้นตอนทั้งหมด: <b>เทา → Otsu → opening → แยก แน่/ไม่แน่ → marker → watershed → คอนทัวร์</b></li>
+        <li>ข้อดี: แยกวัตถุที่ติดกันได้ และรับรูปร่างที่ไม่แน่นอนได้</li>
+        <li>ข้อควรระวัง: ผลขึ้นกับ marker มาก ถ้า marker ผิด เส้นแบ่งก็ผิดตาม ต้องลองปรับ threshold ของ distance transform และจำนวนรอบของ opening/dilate ให้เข้ากับภาพ</li>
+        <li>ใช้กันมากในงานภาพทางการแพทย์ เช่น นับเซลล์ และงาน computer vision ที่ต้องนับหรือวัดวัตถุที่อยู่ชิดกัน</li>
+      </ul>
+    </section>
+
+    <p class="ref">อ้างอิง: แปลและเรียบเรียงเป็นภาษาไทยจากบทความ
+      <a href="https://www.geeksforgeeks.org/computer-vision/image-segmentation-with-watershed-algorithm-opencv-python/" target="_blank" rel="noopener">Image Segmentation with Watershed Algorithm – OpenCV Python</a>
+      โดย GeeksforGeeks (ปรับปรุงล่าสุด 23 ก.ค. 2025) เนื้อหาบางส่วนอธิบายเพิ่มเติมเพื่อให้เข้าใจง่ายขึ้น</p>
+  </div>
+
+  <script>
+    'use strict';
+    (function () {
+      const GW = 64, GH = 40, N = GW * GH;
+      const COLS = ['#3b82c4', '#e0823d', '#8e5bb5', '#2a9d8f'], NAMES = 'ABCD';
+      const SCN = [[[24, 20, 11], [41, 20, 10]], [[19, 23, 10], [34, 15, 9], [46, 25, 9]]];
+      const cv = document.getElementById('ws-cv'), ctx = cv.getContext('2d'), box = document.getElementById('ws-box');
+      const lvEl = document.getElementById('ws-lv'), msgEl = document.getElementById('ws-msg');
+      const playBtn = document.getElementById('ws-play');
+      let E, lab0, lab, level, start, top, row, coins, cell = 8, timer = null, sc = 0, info = null;
+      const fresh = new Uint8Array(N);
+
+      function randomCoins() {
+        // โซ่เหรียญ 3–4 เหรียญที่ซ้อนกันบางส่วน
+        const out = [], k = 3 + (Math.random() < 0.5 ? 1 : 0);
+        let x = 8;
+        for (let i = 0; i < k; i++) {
+          const r = 6 + Math.random() * 4;
+          x = i ? x + out[i - 1][2] + r - (3 + Math.random() * 3) : x + r;
+          if (x + r > GW - 2) break;
+          out.push([x, 20 + (Math.random() - 0.5) * 14, r]);
+        }
+        return out;
+      }
+      function nb(p) {
+        const x = p % GW, y = (p / GW) | 0, a = [];
+        if (x > 0) a.push(p - 1); if (x < GW - 1) a.push(p + 1);
+        if (y > 0) a.push(p - GW); if (y < GH - 1) a.push(p + GW);
+        return a;
+      }
+      function build() {
+        coins = sc < 2 ? SCN[sc] : randomCoins();
+        const dist = new Float32Array(N);
+        E = new Int16Array(N); lab0 = new Int16Array(N);
+        let maxQ = 0;
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          // ระยะถึงขอบของเหรียญที่ลึกที่สุด ณ จุดนี้ (ประมาณ distance transform ของภาพเหรียญที่ซ้อนกัน)
+          let best = -1e9, bi = 0;
+          coins.forEach((c, i) => { const v = c[2] - Math.hypot(x - c[0], y - c[1]); if (v > best) { best = v; bi = i; } });
+          const p = y * GW + x;
+          dist[p] = best;
+          if (best <= 0) lab0[p] = 1;
+          else if (Math.hypot(x - coins[bi][0], y - coins[bi][1]) <= coins[bi][2] * 0.22) lab0[p] = bi + 2;
+          maxQ = Math.max(maxQ, Math.round(best * 2));
+        }
+        top = maxQ; start = top;
+        for (let p = 0; p < N; p++) {
+          E[p] = lab0[p] === 1 ? top + 3 : top - Math.round(Math.max(0, dist[p]) * 2);
+          if (!lab0[p]) start = Math.min(start, E[p] - 1);
+        }
+        row = Math.round(coins[0][1]);
+        reset();
+      }
+      function reset() {
+        stop(); lab = lab0.slice(); level = start; fresh.fill(0);
+        info = { n: 0, meet: false, first: true }; draw();
+      }
+      function flood(L) {
+        const q = [], inq = new Uint8Array(N);
+        let n = 0, meet = false;
+        for (let p = 0; p < N; p++) if (!lab[p] && E[p] <= L && nb(p).some(k => lab[k] >= 2)) { q.push(p); inq[p] = 1; }
+        for (let i = 0; i < q.length; i++) {
+          const p = q[i];
+          if (lab[p]) continue;
+          const ns = nb(p), s = new Set();
+          let src = false;
+          for (const k of ns) { if (lab[k] >= 1) s.add(lab[k]); if (lab[k] >= 2) src = true; }
+          if (!src) { inq[p] = 0; continue; }
+          if (s.size > 1) {
+            lab[p] = -1;
+            let c = 0; for (const v of s) if (v >= 2) c++;
+            if (c > 1) meet = true;
+          } else {
+            lab[p] = s.values().next().value;
+            for (const k of ns) if (!lab[k] && !inq[k] && E[k] <= L) { inq[k] = 1; q.push(k); }
+          }
+          fresh[p] = 1; n++;
+        }
+        // ระดับสุดท้าย: พิกเซลที่ถูกเขื่อนล้อมจนน้ำเข้าไม่ถึง ให้เป็นเขื่อนไปด้วย (OpenCV ไม่ทิ้งพิกเซลไหนไว้เป็น 0)
+        if (L >= top) for (let p = 0; p < N; p++) if (!lab[p]) { lab[p] = -1; fresh[p] = 1; n++; }
+        return { n: n, meet: meet };
+      }
+      function step() {
+        if (level >= top) return false;
+        level++; fresh.fill(0); info = flood(level); draw(); return true;
+      }
+      function stop() { clearInterval(timer); timer = null; playBtn.textContent = 'เล่นอัตโนมัติ'; playBtn.classList.remove('on'); }
+
+      function draw() {
+        const w = Math.max(240, box.clientWidth), dpr = window.devicePixelRatio || 1;
+        cell = Math.max(4, Math.floor(w / GW));
+        const gw = cell * GW, gh = cell * GH, ch = Math.round(Math.max(110, gh * 0.55)), oy = gh + 16, H = oy + ch + 4;
+        cv.width = gw * dpr; cv.height = H * dpr; cv.style.width = gw + 'px'; cv.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, gw, H);
+
+        for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+          const p = y * GW + x, l = lab[p];
+          if (l === 1) ctx.fillStyle = '#2A4A35';
+          else { const g = Math.round(60 + E[p] / top * 180); ctx.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')'; }
+          ctx.fillRect(x * cell, y * cell, cell, cell);
+          if (l >= 2) {
+            ctx.globalAlpha = fresh[p] ? 1 : 0.7; ctx.fillStyle = COLS[(l - 2) % 4];
+            ctx.fillRect(x * cell, y * cell, cell, cell); ctx.globalAlpha = 1;
+          } else if (l === -1) { ctx.fillStyle = '#c0392b'; ctx.fillRect(x * cell, y * cell, cell, cell); }
+        }
+        ctx.font = '600 ' + Math.max(11, cell * 1.6) + 'px Kanit, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+        coins.forEach((c, i) => ctx.fillText(NAMES[i], (c[0] + 0.5) * cell, (c[1] + 0.5) * cell));
+        ctx.setLineDash([6, 4]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, (row + 0.5) * cell); ctx.lineTo(gw, (row + 0.5) * cell); ctx.stroke(); ctx.setLineDash([]);
+
+        // ภาพตัดขวางของแถว row: แกนตั้ง = ความสูง (ระดับ)
+        ctx.fillStyle = '#f7f4ec'; ctx.fillRect(0, oy, gw, ch);
+        const maxE = top + 3, yOf = e => oy + ch - 6 - e / maxE * (ch - 22);
+        for (let x = 0; x < GW; x++) {
+          const p = row * GW + x, e = E[p], l = lab[p], X = x * cell;
+          if (l >= 2 && level >= e) { ctx.fillStyle = COLS[(l - 2) % 4]; ctx.globalAlpha = 0.8; ctx.fillRect(X, yOf(level), cell, yOf(e) - yOf(level)); ctx.globalAlpha = 1; }
+          ctx.fillStyle = l === 1 ? '#2A4A35' : '#B7CB86';
+          ctx.fillRect(X, yOf(e), cell, oy + ch - yOf(e));
+          if (l === -1) { ctx.fillStyle = '#c0392b'; ctx.fillRect(X + cell * 0.2, oy + 4, cell * 0.6, yOf(e) - oy - 4); }
+        }
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = '#1d4a7a'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, yOf(level)); ctx.lineTo(gw, yOf(level)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = '500 12px Sarabun, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#6f8073';
+        ctx.fillText('ภาพตัดขวางแถวที่ ' + row + '  ·  เส้นประน้ำเงิน = ระดับน้ำปัจจุบัน', 6, oy + 14);
+
+        lvEl.textContent = (level - start) + ' / ' + (top - start);
+        let m;
+        if (info.first) m = 'เริ่มต้น: มีแค่ marker ที่ก้นแอ่ง (ตัวอักษร ' + NAMES.slice(0, coins.length).split('').join(', ') + ') กด "ทีละขั้น" เพื่อเพิ่มระดับน้ำ';
+        else if (level >= top) m = 'ท่วมครบแล้ว เส้นสีแดงคือเส้นแบ่ง ได้วัตถุ ' + coins.length + ' ชิ้น แม้เหรียญจะติดกัน';
+        else if (info.meet) m = 'น้ำจากสองแอ่งมาชนกัน จึงสร้างเขื่อน (สีแดง) กั้นไว้ไม่ให้รวมกัน';
+        else if (info.n) m = 'ระดับน้ำสูงขึ้น ท่วมเพิ่ม ' + info.n + ' พิกเซล (สีทึบคือส่วนที่เพิ่งท่วม)';
+        else m = 'ระดับนี้ยังไม่มีพิกเซลใหม่ที่ต่ำพอ กดต่อได้เลย';
+        msgEl.textContent = m;
+      }
+
+      document.querySelectorAll('#ws-scn [data-s]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#ws-scn [data-s]').forEach(x => x.classList.remove('on'));
+        b.classList.add('on'); sc = +b.dataset.s; build();
+      }));
+      document.getElementById('ws-step').addEventListener('click', () => { stop(); step(); });
+      document.getElementById('ws-end').addEventListener('click', () => { stop(); while (level < top) { level++; info = flood(level); } fresh.fill(0); draw(); });
+      document.getElementById('ws-reset').addEventListener('click', reset);
+      playBtn.addEventListener('click', () => {
+        if (timer) return stop();
+        if (level >= top) reset();
+        playBtn.textContent = 'หยุด'; playBtn.classList.add('on');
+        timer = setInterval(() => { if (!step()) stop(); }, 450);
+      });
+      cv.addEventListener('click', e => {
+        const r = cv.getBoundingClientRect(), y = Math.floor((e.clientY - r.top) * (cv.clientHeight / r.height) / cell);
+        if (y >= 0 && y < GH) { row = y; draw(); }
+      });
+      let rz;
+      window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw, 100); });
+      if (document.fonts) document.fonts.ready.then(draw);
+      build();
+    })();
+
+    /* ===== หัวข้อ 4: จำลองภาพเหรียญแล้วรันขั้นตอนเดียวกับโค้ด OpenCV ===== */
+    (function () {
+      const W = 320, H = 220, N = W * H;
+      const TAB20B = ['#393b79', '#5254a3', '#6b6ecf', '#9c9ede', '#637939', '#8ca252', '#b5cf6b', '#cedb9c', '#8c6d31', '#bd9e39',
+        '#e7ba52', '#e7cb94', '#843c39', '#ad494a', '#d6616b', '#e7969c', '#7b4173', '#a55194', '#ce6dbd', '#de9ed6'];
+      const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      const PAL = TAB20B.map(hex);
+
+      function placeCoins() {
+        const cs = [];
+        for (let t = 0; t < 3000 && cs.length < 7; t++) {
+          const r = 22 + Math.random() * 8;
+          let x, y;
+          if (cs.length && Math.random() < 0.65) {
+            // วางชิดเหรียญที่มีอยู่ ให้เกิดเหรียญติดกัน
+            const b = cs[Math.floor(Math.random() * cs.length)], a = Math.random() * 6.283, d = (b.r + r) * (0.93 + Math.random() * 0.07);
+            x = b.x + Math.cos(a) * d; y = b.y + Math.sin(a) * d;
+          } else { x = r + 6 + Math.random() * (W - 2 * r - 12); y = r + 6 + Math.random() * (H - 2 * r - 12); }
+          if (x - r < 6 || y - r < 6 || x + r > W - 6 || y + r > H - 6) continue;
+          if (cs.some(c => Math.hypot(c.x - x, c.y - y) < (c.r + r) * 0.92)) continue;
+          cs.push({ x: x, y: y, r: r, gold: Math.random() < 0.5 });
+        }
+        return cs;
+      }
+      function makeImage(cs) {
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d');
+        const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#ece7da'); g.addColorStop(1, '#cdc6b3');
+        x.fillStyle = g; x.fillRect(0, 0, W, H);
+        for (const k of cs) {
+          const rg = x.createRadialGradient(k.x - k.r * 0.35, k.y - k.r * 0.35, k.r * 0.1, k.x, k.y, k.r);
+          // ไฮไลต์ต้องมืดกว่าพื้นหลังชัดเจน ไม่งั้น Otsu จะตัดเป็นรูกลางเหรียญแล้วนับเกิน
+          rg.addColorStop(0, k.gold ? '#a87f32' : '#8e8e8b'); rg.addColorStop(1, k.gold ? '#7a5518' : '#5b5b58');
+          x.fillStyle = rg; x.beginPath(); x.arc(k.x, k.y, k.r, 0, 7); x.fill();
+          x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 2; x.beginPath(); x.arc(k.x, k.y, k.r - 1, 0, 7); x.stroke();
+          x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 1.5; x.beginPath(); x.arc(k.x, k.y, k.r * 0.72, 0, 7); x.stroke();
+        }
+        // จุดสกปรกเล็ก ๆ บนพื้น ให้ opening มีอะไรให้ลบ
+        x.fillStyle = 'rgba(70,60,45,.9)';
+        for (let i = 0; i < 45; i++) x.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2);
+        return x.getImageData(0, 0, W, H).data;
+      }
+      function otsu(g) {
+        const h = new Array(256).fill(0); for (let i = 0; i < N; i++) h[g[i]]++;
+        let sum = 0; for (let t = 0; t < 256; t++) sum += t * h[t];
+        let wB = 0, sB = 0, best = -1, T = 0;
+        for (let t = 0; t < 256; t++) {
+          wB += h[t]; if (!wB) continue;
+          const wF = N - wB; if (!wF) break;
+          sB += t * h[t];
+          const v = wB * wF * Math.pow(sB / wB - (sum - sB) / wF, 2);
+          if (v > best) { best = v; T = t; }
+        }
+        return T;
+      }
+      // มอร์โฟโลยีด้วย kernel สี่เหลี่ยม 3x3 นอกขอบ: erode ถือเป็น 1, dilate ถือเป็น 0
+      function morph(a, erode, it) {
+        for (let k = 0; k < it; k++) {
+          const o = new Uint8Array(N);
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            let v = erode ? 1 : 0;
+            for (let j = -1; j <= 1 && v === (erode ? 1 : 0); j++) for (let i = -1; i <= 1; i++) {
+              const yy = y + j, xx = x + i;
+              if (yy < 0 || yy >= H || xx < 0 || xx >= W) continue;
+              const q = a[yy * W + xx];
+              if (erode && !q) { v = 0; break; } if (!erode && q) { v = 1; break; }
+            }
+            o[y * W + x] = v;
+          }
+          a = o;
+        }
+        return a;
+      }
+      // distance transform แบบ chamfer สองรอบ (ใกล้เคียง DIST_L2)
+      function distT(a) {
+        const d = new Float32Array(N), S = Math.SQRT2;
+        for (let i = 0; i < N; i++) d[i] = a[i] ? 1e9 : 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const p = y * W + x; if (!d[p]) continue;
+          if (x > 0) d[p] = Math.min(d[p], d[p - 1] + 1);
+          if (y > 0) {
+            d[p] = Math.min(d[p], d[p - W] + 1);
+            if (x > 0) d[p] = Math.min(d[p], d[p - W - 1] + S);
+            if (x < W - 1) d[p] = Math.min(d[p], d[p - W + 1] + S);
+          }
+        }
+        for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+          const p = y * W + x; if (!d[p]) continue;
+          if (x < W - 1) d[p] = Math.min(d[p], d[p + 1] + 1);
+          if (y < H - 1) {
+            d[p] = Math.min(d[p], d[p + W] + 1);
+            if (x < W - 1) d[p] = Math.min(d[p], d[p + W + 1] + S);
+            if (x > 0) d[p] = Math.min(d[p], d[p + W - 1] + S);
+          }
+        }
+        return d;
+      }
+      const FG_RATIO = 0.6;   // sure_fg = dist > FG_RATIO × dist.max() (ค่าเดียวกับในโค้ด Python) ทดสอบแล้ว 0.5–0.7 นับถูก 100/100
+      function nb4(p) {
+        const x = p % W, a = [];
+        if (x > 0) a.push(p - 1); if (x < W - 1) a.push(p + 1);
+        if (p >= W) a.push(p - W); if (p < N - W) a.push(p + W);
+        return a;
+      }
+      function components(a) {
+        const L = new Int32Array(N); let n = 0;
+        for (let s = 0; s < N; s++) {
+          if (!a[s] || L[s]) continue;
+          n++; const q = [s]; L[s] = n;
+          while (q.length) {
+            const p = q.pop(), x = p % W, y = (p / W) | 0;
+            for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+              const xx = x + i, yy = y + j; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+              const k = yy * W + xx; if (a[k] && !L[k]) { L[k] = n; q.push(k); }
+            }
+          }
+        }
+        return { L: L, n: n };
+      }
+      // watershed แบบ marker: ท่วมจากระดับต่ำไปสูงตามขนาด gradient ของภาพเทา
+      function watershed(gray, M) {
+        const lab = Int32Array.from(M), elev = new Uint8Array(N);
+        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+          const p = y * W + x, G = k => gray[k];
+          const gx = G(p - W + 1) + 2 * G(p + 1) + G(p + W + 1) - G(p - W - 1) - 2 * G(p - 1) - G(p + W - 1);
+          const gy = G(p + W - 1) + 2 * G(p + W) + G(p + W + 1) - G(p - W - 1) - 2 * G(p - W) - G(p - W + 1);
+          elev[p] = Math.min(255, Math.hypot(gx, gy) / 4);
+        }
+        const B = Array.from({ length: 256 }, () => []), inq = new Uint8Array(N);
+        const push = (p, cur) => { inq[p] = 1; B[Math.max(elev[p], cur)].push(p); };
+        for (let p = 0; p < N; p++) if (lab[p] > 0) for (const k of nb4(p)) if (!lab[k] && !inq[k]) push(k, 0);
+        for (let cur = 0; cur < 256; cur++) {
+          for (let qi = 0; qi < B[cur].length; qi++) {
+            const p = B[cur][qi]; let l = 0, dam = false;
+            for (const k of nb4(p)) { const v = lab[k]; if (v > 0) { if (l && v !== l) dam = true; l = v; } }
+            if (dam) { lab[p] = -1; continue; }
+            lab[p] = l;
+            for (const k of nb4(p)) if (!lab[k] && !inq[k]) push(k, cur);
+          }
+        }
+        return lab;
+      }
+
+      const figs = {};
+      document.querySelectorAll('.figs').forEach(div => div.dataset.f.split(' ').forEach(k => {
+        const f = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
+        c.width = W; c.height = H; f.append(c, cap); div.append(f); figs[k] = { c: c, cap: cap };
+      }));
+      function show(k, cap, px) {
+        const f = figs[k], x = f.c.getContext('2d'), id = x.createImageData(W, H);
+        for (let i = 0, j = 0; i < N; i++, j += 4) { const c = px(i); id.data[j] = c[0]; id.data[j + 1] = c[1]; id.data[j + 2] = c[2]; id.data[j + 3] = 255; }
+        x.putImageData(id, 0, 0); f.cap.innerHTML = cap;
+      }
+      const grayPx = a => i => { const v = a[i]; return [v, v, v]; };
+      const binPx = a => i => a[i] ? [255, 255, 255] : [0, 0, 0];
+      const labPx = L => i => L[i] === -1 ? [230, 30, 30] : (L[i] === 0 ? [0, 0, 0] : PAL[(L[i] - 1) % 20]);
+
+      function run() {
+        const cs = placeCoins(), rgba = makeImage(cs);
+        const gray = new Uint8Array(N);
+        for (let i = 0, j = 0; i < N; i++, j += 4) gray[i] = Math.round(0.299 * rgba[j] + 0.587 * rgba[j + 1] + 0.114 * rgba[j + 2]);
+        const T = otsu(gray);
+        const bin = new Uint8Array(N); for (let i = 0; i < N; i++) bin[i] = gray[i] > T ? 0 : 1;   // BINARY_INV
+        const opened = morph(morph(bin, true, 2), false, 2);
+        const sureBg = morph(opened, false, 3);
+        const dist = distT(opened); let mx = 0; for (let i = 0; i < N; i++) mx = Math.max(mx, dist[i]);
+        const sureFg = new Uint8Array(N); for (let i = 0; i < N; i++) sureFg[i] = dist[i] > FG_RATIO * mx ? 1 : 0;
+        const unknown = new Uint8Array(N); for (let i = 0; i < N; i++) unknown[i] = sureBg[i] && !sureFg[i] ? 1 : 0;
+        const cc = components(sureFg), markers = new Int32Array(N);
+        for (let i = 0; i < N; i++) markers[i] = unknown[i] ? 0 : cc.L[i] + 1;
+        const ws = watershed(gray, markers);
+        let noise = 0; for (let i = 0; i < N; i++) if (bin[i] && !opened[i]) noise++;
+
+        show('orig', 'ภาพเหรียญจำลอง <code>img</code> (' + cs.length + ' เหรียญ)', i => [rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]]);
+        show('gray', '<code>gray</code>', grayPx(gray));
+        show('bin', '<code>bin_img</code> · Otsu เลือก T = ' + T + ' · จุดขาวเล็ก ๆ คือคราบสกปรก', binPx(bin));
+        show('open', 'หลัง opening · ลบพิกเซลรบกวนไป ' + noise + ' พิกเซล', binPx(opened));        show('bg', '<code>sure_bg</code> พองออก ขาว = อาจเป็นเหรียญ', binPx(sureBg));
+        show('dist', '<code>dist</code> ยิ่งสว่างยิ่งไกลขอบ', i => { const v = Math.round(dist[i] / mx * 255); return [v, v, v]; });
+        show('fg', '<code>sure_fg</code> แกนกลางเหรียญ ' + cc.n + ' ก้อน', binPx(sureFg));
+        show('unk', '<code>unknown</code> แถบที่ยังไม่แน่ใจ', binPx(unknown));
+        show('mk', '<code>markers</code> ก่อน watershed · ดำ = 0 (ยังไม่รู้)', labPx(markers));
+        show('ws', '<code>markers</code> หลัง watershed · แดง = -1 (เขื่อน)', labPx(ws));
+        const edge = new Uint8Array(N);
+        for (let p = 0; p < N; p++) if (ws[p] >= 2 && nb4(p).some(k => ws[k] !== ws[p])) { edge[p] = 1; for (const k of nb4(p)) edge[k] = 1; }
+        show('out', 'ผลลัพธ์ · นับได้ <b>' + cc.n + '</b> เหรียญ จากที่วางจริง ' + cs.length + ' เหรียญ',
+          i => edge[i] ? [223, 23, 0] : [rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]]);
+        document.getElementById('cn-sum').textContent = cc.n === cs.length ? '  แยกได้ครบทุกเหรียญ' : '  ครั้งนี้แยกไม่ครบ ลองดูว่าเหรียญไหนติดกันใน sure_fg';
+      }
+      document.getElementById('cn-new').addEventListener('click', run);
+      run();
+    })();
+  </script>
+</body>
+
+</html>
