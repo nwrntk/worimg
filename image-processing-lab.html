@@ -236,7 +236,23 @@
       max-width: 78ch
     }
 
-    .card p.desc code {
+    .card .pnote {
+      margin: 14px 0 0;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #42533f;
+      background: var(--cream);
+      border-left: 3px solid var(--green);
+      border-radius: 8px
+    }
+
+    .card .pnote ul {
+      margin: 6px 0 0;
+      padding-left: 20px
+    }
+
+    .card p.desc code,
+    .card .pnote code {
       font-family: var(--mono);
       font-size: 13px;
       background: var(--cream);
@@ -465,7 +481,18 @@
           <ol>
             <li><a href="#median">5.1 Median filter</a></li>
             <li><a href="#ccl">5.2 Connected components</a></li>
-            <li><a href="#bit">5.3 Bit-plane slicing</a></li>
+          </ol>
+        </li>
+        <li>
+          <div class="grp">6 · มินิเกม</div>
+          <ol>
+            <li><a href="#quiz">6.1 ทายว่าผ่านอะไรมา</a></li>
+          </ol>
+        </li>
+        <li>
+          <div class="grp">บทความเพิ่มเติม</div>
+          <ol>
+            <li><a href="watershed.html">Watershed segmentation →</a></li>
           </ol>
         </li>
       </ol>
@@ -592,6 +619,16 @@
           จึงลบ noise ได้โดยยังรักษารูปทรงไว้ดีกว่าการเฉลี่ยแบบเท่ากันหมด</p>
         <canvas id="cv-gauss" width="880" height="470"></canvas>
         <div class="ctrl" id="ct-gauss"></div>
+        <div class="pnote"><b>หมายเหตุ: หน้าต่างหลุดขอบภาพ</b>
+          เมื่อจุดกลางอยู่ที่แถวหรือคอลัมน์ริมสุด เคอร์เนล 3×3 จะยื่นออกนอกภาพ 1 ช่อง (5×5 ยื่น 2 ช่อง)
+          ช่องที่ยื่นออกไปไม่มีค่าจริง จึงต้อง <b>เติมขอบ (padding)</b> ก่อนคูณ ซึ่งมีหลายวิธี
+          <ul>
+            <li><b>Replicate / clamp</b> คัดลอกค่าพิกเซลขอบที่ใกล้ที่สุดออกไป เช่น แถว <code>[12 40 90]</code> จะกลายเป็น <code>12 | 12 40 90 | 90</code> หน้านี้ใช้วิธีนี้ (ช่องเส้นประสีแดงในตาราง "ค่าใต้หน้าต่าง")</li>
+            <li><b>Zero padding</b> เติม 0 ทำง่าย แต่ขอบภาพจะมืดลงเพราะเอา 0 มาเฉลี่ยด้วย</li>
+            <li><b>Reflect</b> สะท้อนค่าเหมือนกระจก <code>40 | 12 40 90 | 40</code> ให้ผลเนียนที่สุด เป็นค่าเริ่มต้นของ OpenCV (<code>BORDER_REFLECT_101</code>)</li>
+            <li><b>ไม่เติมเลย (valid)</b> คำนวณเฉพาะจุดที่หน้าต่างอยู่ในภาพครบ ภาพออกจะเล็กลงด้านละ 1 พิกเซลสำหรับ 3×3</li>
+          </ul>
+        </div>
       </section>
 
       <section class="card" id="binarize">
@@ -614,6 +651,15 @@
           จึงพองวัตถุ Opening คือกัดแล้วพอง ใช้ลบจุดรบกวนเล็ก ๆ Closing คือพองแล้วกัด ใช้อุดรูในวัตถุ</p>
         <canvas id="cv-morph" width="880" height="400"></canvas>
         <div class="ctrl" id="ct-morph"></div>
+        <div class="pnote"><b>หมายเหตุ: หน้าต่างหลุดขอบภาพ</b>
+          ที่พิกเซลริมภาพ SE จะยื่นออกนอกภาพ ช่องที่ยื่นออกไปต้อง <b>เติมขอบ (padding)</b> และค่าที่เติมต้องเลือกให้ "ไม่มีผล" กับการทำงานนั้น
+          <ul>
+            <li><b>Erosion เติม 1</b> เพราะ erosion ต้องการให้ทุกช่องเป็น 1 ถ้าเติม 0 วัตถุที่แตะขอบภาพจะถูกกัดหายไปทั้งแถบ ทั้งที่จริงไม่ได้มีพื้นหลังอยู่ตรงนั้น</li>
+            <li><b>Dilation เติม 0</b> เพราะ dilation ขอแค่มีช่องเดียวเป็น 1 ถ้าเติม 1 ขอบภาพทั้งหมดจะพองเป็นวัตถุขึ้นมาเอง</li>
+            <li>Opening และ Closing ใช้กฎเดียวกันในแต่ละขั้น ขั้นที่กัดก็เติม 1 ขั้นที่พองก็เติม 0 (OpenCV ทำแบบเดียวกันเมื่อใช้ค่า border เริ่มต้น)</li>
+          </ul>
+          ในภาพ ช่องเส้นประสีแดงที่โผล่นอกกริดคือช่องที่ถูกเติม สีดำ = เติม 1 สีขาว = เติม 0
+        </div>
       </section>
 
       <section class="card" id="edge">
@@ -668,15 +714,18 @@
         <div class="ctrl" id="ct-ccl"></div>
       </section>
 
-      <section class="card" id="bit">
-        <div class="hd"><span class="no">5.3</span>
-          <h3>Bit-plane slicing</h3><span class="tag">8 ระนาบบิต</span>
+      <div class="grouphead"><span class="gn">06</span>
+        <h2>มินิเกม</h2>
+      </div>
+
+      <section class="card" id="quiz">
+        <div class="hd"><span class="no">6.1</span>
+          <h3>ทายว่าผ่านอะไรมา</h3><span class="tag">quiz · ทบทวนทั้งหน้า</span>
         </div>
-        <p class="desc">ค่าพิกเซลหนึ่งไบต์แยกได้เป็น 8 ระนาบบิต ระนาบบิตสูง (7, 6, 5) เก็บโครงร่างหลักของภาพ
-          ส่วนระนาบบิตต่ำ (2, 1, 0) แทบเป็นสัญญาณรบกวน ความจริงข้อนี้คือหัวใจของการบีบอัดภาพและการซ่อนข้อมูลแบบ
-          steganography</p>
-        <canvas id="cv-bit" width="880" height="300"></canvas>
-        <div class="ctrl" id="ct-bit"></div>
+        <p class="desc">ภาพซ้ายคือต้นฉบับ ภาพขวาผ่านการประมวลผลมาหนึ่งขั้น ดูความต่างแล้วเลือกคำตอบด้านล่าง
+          ตอบเสร็จจะมีเฉลยพร้อมเหตุผล กด "ข้อต่อไป" เพื่อสุ่มโจทย์ใหม่</p>
+        <canvas id="cv-quiz" width="880" height="300"></canvas>
+        <div class="ctrl" id="ct-quiz"></div>
       </section>
 
     </main>
@@ -1129,7 +1178,7 @@
         mono(ctx, 'พิกเซล (' + px + ', ' + py + ')   =   R ' + R + '   G ' + G + '   B ' + B, 96, 276, 14, CL.dark, 600);
         const hx = '#' + [R, G, B].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
         mono(ctx, 'hex ' + hx + '   ·   ค่าที่เก็บจริง = 3 byte ต่อพิกเซล   ·   ภาพนี้ใช้ ' + (W * H * 3).toLocaleString('en-US') + ' byte', 96, 294, 12, CL.mut);
-        note(ctx, 'ท้องฟ้าสว่างในช่อง B ส่วนต้นไม้กับพื้นหญ้าสว่างในช่อง G ลองเลื่อนเมาส์บนภาพซ้าย', 28, 44);
+        note(ctx, 'ท้องฟ้าสว่างในช่อง B ส่วนต้นไม้กับพื้นหญ้าสว่างในช่อง G ลองเลื่อนเมาส์บนภาพซ้าย', 28, 26);
       }
       reg(cv, t => {
         if (follow) { px = Math.round(115 + 88 * Math.sin(t / 1900)); py = Math.round(86 + 58 * Math.sin(t / 1300 + 2)); dirty = true; }
@@ -1209,7 +1258,7 @@
         mono(ctx, 'H ' + hh + '°  S ' + ss + '%  V ' + vv + '%', 88, 276, 12, CL.dark, 600);
         mono(ctx, 'RGB ' + d[i] + ', ' + d[i + 1] + ', ' + d[i + 2], 42, 300, 11, CL.mut);
         mono(ctx, inRange(hh) && ss >= smin ? 'อยู่ในช่วงที่เลือก' : 'อยู่นอกช่วงที่เลือก', 42, 318, 11, inRange(hh) && ss >= smin ? CL.green : CL.mut, 600);
-        note(ctx, 'H วนเป็นวงกลม 0° กับ 360° คือสีแดงเหมือนกัน จึงเลือกช่วงข้ามศูนย์ได้ (ตั้งค่าต่ำสุดมากกว่าสูงสุด)', 28, 44);
+        note(ctx, 'H วนเป็นวงกลม 0° กับ 360° คือสีแดงเหมือนกัน จึงเลือกช่วงข้ามศูนย์ได้ (ตั้งค่าต่ำสุดมากกว่าสูงสุด)', 28, 26);
       }
       reg(cv, t => {
         if (follow) { px = Math.round(100 + 76 * Math.sin(t / 2100)); py = Math.round(75 + 50 * Math.sin(t / 1500 + 1)); dirty = true; }
@@ -1509,7 +1558,8 @@
       seg(host, ['เคอร์เนล 3×3', 'เคอร์เนล 5×5'], k => { ks = k ? 5 : 3; dirty = true; }, 0);
       slider(host, 'sigma', 1, 4, 1, 1, v => { sigma = v; idx = 0; dirty = true; });
       slider(host, 'ระดับ noise', 0, 60, 24, 1, v => { noise = v; dirty = true; });
-      toggle(host, 'เดินหน้าต่างอัตโนมัติ', true, v => playing = v);
+      const tg = toggle(host, 'เดินหน้าต่างอัตโนมัติ', true, v => playing = v);
+      btn(host, 'ทีละขั้น ▶', () => { tg.set(playing = false); idx = (idx + 1) % (N * N); dirty = true; });
       btn(host, 'เริ่มใหม่', () => { idx = 0; dirty = true; });
 
       function at(r, c) { return M[Math.min(N - 1, Math.max(0, r))][Math.min(N - 1, Math.max(0, c))]; }
@@ -1539,6 +1589,14 @@
           win.push(wr); prod.push(pr);
         }
         drawMat(ctx, win, 300, 100, 36); frame(ctx, 300, 100, 108, 108, 'ค่าใต้หน้าต่าง');
+        let off = false;
+        ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+          const r = cr + j, c = cc + i;
+          if (r < 0 || r >= N || c < 0 || c >= N) { off = true; ctx.strokeRect(300 + (i + 1) * 36 + 2, 100 + (j + 1) * 36 + 2, 32, 32); }
+        }
+        ctx.setLineDash([]);
+        if (off) note(ctx, 'หลุดขอบ: ช่องเส้นประอยู่นอกภาพ ใช้ค่าขอบที่ใกล้ที่สุดแทน', 300, 226, '#c0392b', 11);
         drawMat(ctx, [[K[0], K[1], K[2]], [K[3], K[4], K[5]], [K[6], K[7], K[8]]], 440, 100, 36,
           { bg: v => 'rgba(33,122,75,' + (0.15 + 0.75 * v / Math.max.apply(null, K)) + ')', fg: () => CL.dark });
         frame(ctx, 440, 100, 108, 108, 'เคอร์เนลเกาส์เซียน (จำนวนเต็ม)');
@@ -1567,7 +1625,7 @@
         mono(ctx, 'ความคลาดเคลื่อนเฉลี่ยหลังกรอง = ' + Math.round(e2 / clean.length) + ' ระดับ', 330, 408, 12, CL.green, 600);
         note(ctx, 'เคอร์เนล ' + ks + '×' + ks + ' sigma ' + sigma + '  ผลรวมน้ำหนัก ' + gk2.div + '  ใช้การคูณ ' + (ks * ks) + ' ครั้งต่อพิกเซล', 330, 430);
         note(ctx, 'sigma ยิ่งมาก น้ำหนักยิ่งกระจายออกจากจุดกลาง ภาพยิ่งเบลอและขอบยิ่งหายไปด้วย', 330, 450);
-        note(ctx, 'หน้าต่างเลื่อนไปทีละพิกเซล ตำแหน่งขอบภาพใช้วิธีคัดลอกค่าขอบออกไป (clamp)', 24, 62);
+        note(ctx, 'หน้าต่างเลื่อนไปทีละพิกเซล ตำแหน่งขอบภาพใช้วิธีคัดลอกค่าขอบออกไป (clamp)', 24, 30);
       }
       reg(cv, () => {
         if (playing && ++tick % 6 === 0) { idx = (idx + 1) % (N * N); dirty = true; }
@@ -1718,6 +1776,16 @@
         ctx.strokeStyle = CL.mut; ctx.lineWidth = 1;
         ctx.strokeRect(ox + 0.5, oy + 0.5, GW * cell - 1, GH * cell - 1);
         if (hl) {
+          // ช่องที่หน้าต่างหลุดขอบ วาดเป็นเส้นประด้วยค่าที่เติม (erosion เติม 1, dilation เติม 0)
+          ctx.setLineDash([3, 2]); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.5;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+            const x = hl[0] + i, y = hl[1] + j;
+            if (x >= 0 && x < GW && y >= 0 && y < GH) continue;
+            ctx.fillStyle = hl[2] ? 'rgba(17,17,17,.45)' : 'rgba(255,255,255,.9)';
+            ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+            ctx.strokeRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2);
+          }
+          ctx.setLineDash([]);
           ctx.strokeStyle = CL.green; ctx.lineWidth = 2.5;
           ctx.strokeRect(ox + (hl[0] - 1) * cell, oy + (hl[1] - 1) * cell, cell * 3, cell * 3);
         }
@@ -1742,11 +1810,12 @@
         const outPanel = (two && phase === 1) ? 2 : 1;
 
         // ภาพต้นฉบับ อยู่ครบเสมอ ไม่ถูกเขียนทับ
-        grid(src, xs[0], oy, cell, (scanning && inPanel === 0) ? [cx2, cy2] : null);
+        const pad = seq[inPanel] === 1 ? 1 : 0;
+        grid(src, xs[0], oy, cell, (scanning && inPanel === 0) ? [cx2, cy2, pad] : null);
         frame(ctx, xs[0], oy, gw, gh, 'ภาพไบนารีตั้งต้น');
 
         if (two) {
-          grid(phase === 0 ? partial(step1) : step1, xs[1], oy, cell, (scanning && inPanel === 1) ? [cx2, cy2] : null);
+          grid(phase === 0 ? partial(step1) : step1, xs[1], oy, cell, (scanning && inPanel === 1) ? [cx2, cy2, pad] : null);
           frame(ctx, xs[1], oy, gw, gh, 'ขั้นที่ 1 — ' + stepName(seq[0]));
           grid(phase === 0 ? blank : partial(step2), xs[2], oy, cell, null);
           frame(ctx, xs[2], oy, gw, gh, 'ขั้นที่ 2 — ' + stepName(seq[1]) + ' (ผลลัพธ์)');
@@ -1764,6 +1833,10 @@
         frame(ctx, seX, 100, 90, 90, 'Structuring element');
         ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.strokeRect(seX + 30, 100 + 30, 30, 30);
         note(ctx, 'กรอบแดงคือจุดยึด', seX, 208, CL.mut, 11);
+        const edge = scanning && (cx2 === 0 || cy2 === 0 || cx2 === GW - 1 || cy2 === GH - 1);
+        note(ctx, 'นอกขอบภาพ (เส้นประ)', seX, 232, edge ? '#c0392b' : CL.mut, 11);
+        note(ctx, pad ? 'ถือเป็น 1 ตอนกัด' : 'ถือเป็น 0 ตอนพอง', seX, 248, edge ? '#c0392b' : CL.mut, 11);
+        note(ctx, pad ? 'ขอบจึงไม่ถูกกัดเกิน' : 'ขอบจึงไม่พองเกิน', seX, 264, CL.mut, 11);
 
         const n0 = count(src), n1 = count(step1), nf = two ? count(step2) : n1;
         let cx = 16;
@@ -1915,7 +1988,8 @@
       }
       build(0); trace();
       seg(host, ['ดาวห้าแฉก', 'ใบไม้มีรู', 'สี่เหลี่ยม'], k => { shape = k; build(k); trace(); step = 0; }, 0);
-      toggle(host, 'เดินตามขอบอัตโนมัติ', true, v => playing = v);
+      const tg = toggle(host, 'เดินตามขอบอัตโนมัติ', true, v => playing = v);
+      btn(host, 'ทีละขั้น ▶', () => { tg.set(playing = false); step = step >= pts.length ? 0 : step + 1; });
       btn(host, 'เริ่มใหม่', () => step = 0);
 
       function render() {
@@ -1982,10 +2056,10 @@
         cx += chip(ctx, 'ความยาวขอบโดยประมาณ ' + Math.round(codes.reduce((a, d) => a + (d % 2 ? 14 : 10), 0) / 10) + ' px', cx, 336, CL.cream) + 8;
         chip(ctx, 'เดินไปแล้ว ' + n + ' จุด', cx, 336, CL.tan);
         note(ctx, 'ทิศทแยงยาวกว่าทิศตรงประมาณ 1.4 เท่า เวลาคำนวณเส้นรอบรูปจึงถ่วงน้ำหนักต่างกัน (ใช้ 14 กับ 10 แล้วหาร 10)', 24, 366);
-        note(ctx, 'จุดแดงคือจุดเริ่มต้น เลือกจากพิกเซลวัตถุตัวแรกที่สแกนเจอ  ขอบด้านในของรูจะไม่ถูกเดินในรอบนี้', 24, 60);
+        note(ctx, 'จุดแดงคือจุดเริ่มต้น เลือกจากพิกเซลวัตถุตัวแรกที่สแกนเจอ  ขอบด้านในของรูจะไม่ถูกเดินในรอบนี้', 24, 30);
       }
       reg(cv, () => {
-        if (playing && ++tick % 2 === 0) {
+        if (playing && ++tick % 6 === 0) {
           step++;
           if (step > pts.length + 30) step = 0;
         }
@@ -2013,7 +2087,8 @@
       for (let i = 0; i < sp.length; i++) sp[i] = r2();
       let amt = 12, idx = 0, tick = 0, playing = true, dirty = true;
       slider(host, 'สัดส่วน noise (%)', 0, 40, 12, 1, v => { amt = v; dirty = true; });
-      toggle(host, 'เดินหน้าต่างอัตโนมัติ', true, v => playing = v);
+      const tg = toggle(host, 'เดินหน้าต่างอัตโนมัติ', true, v => playing = v);
+      btn(host, 'ทีละขั้น ▶', () => { tg.set(playing = false); idx = (idx + 1) % (N * N); dirty = true; });
       btn(host, 'เริ่มใหม่', () => { idx = 0; dirty = true; });
 
       function at(r, c) { return M[Math.min(N - 1, Math.max(0, r))][Math.min(N - 1, Math.max(0, c))]; }
@@ -2079,10 +2154,10 @@
         mono(ctx, 'ถ้าใช้ค่าเฉลี่ยจะได้ ' + Math.round(flat.reduce((a, b) => a + b, 0) / 9) + ' ซึ่งถูกค่าสุดโต่งดึงไปด้วย', 380, 300, 12, CL.mut);
         mono(ctx, 'ความคลาดเคลื่อนเฉลี่ย  Gaussian ' + Math.round(e1 / clean.length) + '   Median ' + Math.round(e2 / clean.length), 380, 322, 12, CL.dark, 600);
         note(ctx, 'มีเดียนไม่สร้างค่าใหม่ขึ้นเอง เพราะเลือกจากค่าที่มีอยู่จริงในหน้าต่าง ขอบจึงยังคม', 380, 344);
-        note(ctx, 'จุดขาวจุดดำที่โดดออกมาคือ noise แบบ salt & pepper ซึ่งเกิดจากเซนเซอร์หรือการส่งข้อมูลผิดพลาด', 24, 62);
+        note(ctx, 'จุดขาวจุดดำที่โดดออกมาคือ noise แบบ salt & pepper ซึ่งเกิดจากเซนเซอร์หรือการส่งข้อมูลผิดพลาด', 24, 30);
       }
       reg(cv, () => {
-        if (playing && ++tick % 7 === 0) { idx = (idx + 1) % (N * N); dirty = true; }
+        if (playing && ++tick % 20 === 0) { idx = (idx + 1) % (N * N); dirty = true; }
         if (dirty) { render(); dirty = false; }
       });
     })();
@@ -2131,7 +2206,8 @@
       slider(host, 'พื้นที่ขั้นต่ำ (px)', 1, 40, 4, 1, v => minArea = v);
       seg(host, ['เชื่อม 8 ทิศ', 'เชื่อม 4 ทิศ'], k => { conn8 = !k; label(); step = 0; }, 0);
       btn(host, 'สุ่มภาพใหม่', () => { seedv = Math.floor(Math.random() * 9999) + 1; build(); label(); step = 0; });
-      toggle(host, 'เล่นอัตโนมัติ', true, v => playing = v);
+      const tg = toggle(host, 'เล่นอัตโนมัติ', true, v => playing = v);
+      btn(host, 'ทีละขั้น ▶', () => { tg.set(playing = false); step = step >= order.length ? 0 : step + 1; });
 
       function colorOf(L) {
         const h = (L * 67) % 360;
@@ -2184,64 +2260,93 @@
         cx += chip(ctx, 'ผ่านเกณฑ์พื้นที่ ' + keep + ' ก้อน', cx, 306, CL.lime) + 8;
         cx += chip(ctx, 'ถูกกรองทิ้ง ' + (comps.length - keep) + ' ก้อน', cx, 306, CL.tan) + 8;
         chip(ctx, 'ก้อนใหญ่สุด ' + Math.max.apply(null, comps.map(c => c.area)) + ' px', cx, 306, CL.cream);
-        note(ctx, 'เชื่อม 8 ทิศจะนับพิกเซลที่แตะกันแค่มุมว่าเป็นก้อนเดียวกัน ส่วน 4 ทิศต้องแตะกันเป็นด้านเท่านั้น ผลจึงต่างกัน', 24, 62);
+        note(ctx, 'เชื่อม 8 ทิศจะนับพิกเซลที่แตะกันแค่มุมว่าเป็นก้อนเดียวกัน ส่วน 4 ทิศต้องแตะกันเป็นด้านเท่านั้น ผลจึงต่างกัน', 24, 30);
       }
       reg(cv, () => {
         if (playing) {
-          step += 6;
+          step += 1;
           if (step > order.length + 90) step = 0;
         }
         render();
       });
     })();
 
-    /* ============ 5.3 Bit-plane slicing ============ */
+    /* ============ 6.1 มินิเกม ทายว่าผ่านอะไรมา ============ */
     (function () {
-      const cv = document.getElementById('cv-bit'), ctx = cv.getContext('2d');
-      const host = document.getElementById('ct-bit');
-      const W = 150, H = 113, g = grayAt(W, H);
-      const PW = 100, PH = 75, gp = grayAt(PW, PH);
-      const plane = new Uint8ClampedArray(PW * PH), rec = new Uint8ClampedArray(W * H);
-      let keep = 8, hi = 7, tick = 0, dirty = true, cycling = true;
-      slider(host, 'ใช้บิตสูงกี่บิต', 1, 8, 8, 1, v => { keep = v; dirty = true; });
-      toggle(host, 'ไล่ไฮไลต์ระนาบ', true, v => cycling = v);
-
+      const cv = document.getElementById('cv-quiz'), ctx = cv.getContext('2d');
+      const host = document.getElementById('ct-quiz');
+      const W = 240, H = 180, g = grayAt(W, H);
+      const map = f => { const o = new Uint8ClampedArray(W * H); for (let i = 0; i < o.length; i++) o[i] = f(g[i]); return o; };
+      function sobel() {
+        const o = new Uint8ClampedArray(W * H), at = (x, y) => g[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const gx = at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x - 1, y) - at(x - 1, y + 1);
+          const gy = at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x, y - 1) - at(x + 1, y - 1);
+          o[y * W + x] = Math.hypot(gx, gy) / 3;
+        }
+        return o;
+      }
+      const OPS = [
+        { name: 'Gaussian blur', why: 'ทุกอย่างยังอยู่ที่เดิมแต่ขอบนุ่มลง เพราะแต่ละพิกเซลถูกเฉลี่ยกับเพื่อนบ้านแบบถ่วงน้ำหนัก',
+          run: () => { const k = gaussKernel(5, 3); return conv(conv(g, W, H, k.k, 5, k.div), W, H, k.k, 5, k.div); } },
+        { name: 'Threshold (T = 128)', why: 'เหลือแค่ขาวกับดำ ไม่มีสีเทาเลย พิกเซลที่สว่างกว่า T กลายเป็น 255 ที่เหลือเป็น 0', run: () => map(v => v > 128 ? 255 : 0) },
+        { name: 'Invert (255 − f)', why: 'ที่สว่างกลายเป็นมืดและกลับกัน รายละเอียดครบเหมือนภาพฟิล์มเนกาทีฟ', run: () => map(v => 255 - v) },
+        { name: 'Sobel edge', why: 'พื้นที่เรียบกลายเป็นดำ เหลือแต่เส้นสว่างตรงที่ความสว่างเปลี่ยนเร็ว คือขนาดของ gradient', run: sobel },
+        { name: 'เพิ่มคอนทราสต์ ×2', why: 'มืดยิ่งมืด สว่างยิ่งสว่าง แต่ยังมีสีเทาอยู่ ต่างจาก threshold ที่เหลือแค่ 2 ค่า', run: () => map(v => (v - 128) * 2 + 128) },
+        { name: 'เพิ่มความสว่าง +80', why: 'ทั้งภาพสว่างขึ้นเท่ากันหมด ส่วนที่สว่างอยู่แล้วชน 255 จนขาวโพลน (clamp)', run: () => map(v => v + 80) },
+        { name: 'Posterize 4 ระดับ', why: 'เหลือเทาแค่ 4 ระดับเป็นแถบ ๆ (false contour) เพราะลด quantization level', run: () => map(v => (v >> 6) * 85) }
+      ];
+      let ans = 0, choices = [], picked = -1, score = 0, total = 0, streak = 0, out = null, dirty = true, last = -1;
+      const bs = [0, 1, 2, 3].map(k => btn(host, '', () => pick(k)));
+      btn(host, 'ข้อต่อไป ▶', next);
+      function next() {
+        do ans = Math.floor(Math.random() * OPS.length); while (ans === last);
+        last = ans;
+        const others = OPS.map((_, i) => i).filter(i => i !== ans).sort(() => Math.random() - 0.5).slice(0, 3);
+        choices = others.concat(ans).sort(() => Math.random() - 0.5);
+        picked = -1; out = OPS[ans].run();
+        bs.forEach((b, k) => { b.textContent = OPS[choices[k]].name; b.classList.remove('on'); b.disabled = false; });
+        dirty = true;
+      }
+      function pick(k) {
+        if (picked >= 0) return;
+        picked = choices[k]; total++;
+        if (picked === ans) { score++; streak++; } else streak = 0;
+        bs.forEach((b, i) => { b.disabled = true; b.classList.toggle('on', choices[i] === ans); });
+        dirty = true;
+      }
       function render() {
         ctx.clearRect(0, 0, 880, 300);
-        blit(ctx, gcan(g, W, H), 24, 40, W, H); frame(ctx, 24, 40, W, H, 'ภาพต้นฉบับ 8 bit');
-        const m = keep >= 8 ? 255 : (255 << (8 - keep)) & 255;
-        for (let i = 0; i < g.length; i++) rec[i] = g[i] & m;
-        blit(ctx, gcan(rec, W, H), 24, 172, W, H);
-        frame(ctx, 24, 172, W, H, 'เก็บบิตสูง ' + keep + ' บิต');
-        for (let b = 7; b >= 0; b--) {
-          const k = 7 - b, col = k % 4, row = (k / 4) | 0;
-          const x = 196 + col * 118, y = 50 + row * 118;
-          for (let i = 0; i < gp.length; i++) plane[i] = (gp[i] >> b) & 1 ? 255 : 0;
-          blit(ctx, gcan(plane, PW, PH), x, y, PW, PH);
-          const on = b === hi && cycling;
-          ctx.strokeStyle = on ? CL.green : CL.line; ctx.lineWidth = on ? 3 : 1;
-          ctx.strokeRect(x - 0.5, y - 0.5, PW + 1, PH + 1);
-          mono(ctx, 'bit ' + b + '  (น้ำหนัก ' + (1 << b) + ')', x, y - 8, 11, b >= 8 - keep ? CL.green : CL.mut, 600);
-          if (b < 8 - keep) { ctx.fillStyle = 'rgba(239,233,218,.72)'; ctx.fillRect(x, y, PW, PH); }
+        blit(ctx, gcan(g, W, H), 24, 40, W, H); frame(ctx, 24, 40, W, H, 'ต้นฉบับ');
+        blit(ctx, gcan(out, W, H), 290, 40, W, H); frame(ctx, 290, 40, W, H, 'ผ่านอะไรมา ?');
+        const px = 560;
+        ctx.fillStyle = CL.cream; roundRect(ctx, px, 40, 292, 180, 12); ctx.fill();
+        if (picked < 0) {
+          title(ctx, 'เลือกคำตอบจากปุ่มด้านล่าง', px + 16, 70);
+          note(ctx, 'คำใบ้: ดูว่ายังมีสีเทาไหม ขอบคมหรือเบลอ', px + 16, 96);
+          note(ctx, 'และส่วนมืด/สว่างสลับกันหรือเปล่า', px + 16, 114);
+        } else {
+          const ok = picked === ans;
+          title(ctx, ok ? 'ถูกต้อง!' : 'ยังไม่ใช่', px + 16, 70, ok ? CL.green : '#c0392b');
+          mono(ctx, 'เฉลย: ' + OPS[ans].name, px + 16, 94, 13, CL.dark, 600);
+          // ตัดคำอธิบายเป็นบรรทัดตามความกว้างกล่อง
+          ctx.font = F(12, 400);
+          let line = '', y = 118;
+          for (const w of OPS[ans].why.split(' ')) {
+            const t = line ? line + ' ' + w : w;
+            if (ctx.measureText(t).width > 260 && line) { note(ctx, line, px + 16, y); line = w; y += 18; }
+            else line = t;
+          }
+          note(ctx, line, px + 16, y);
         }
-        const px = 680, i0 = ((H * 0.55) | 0) * W + ((W * 0.5) | 0), v = g[i0];
-        ctx.fillStyle = CL.cream; roundRect(ctx, px, 190, 172, 84, 12); ctx.fill();
-        mono(ctx, 'ตัวอย่างค่าพิกเซล = ' + v, px + 14, 212, 12, CL.dark, 600);
-        for (let b = 7; b >= 0; b--) {
-          const on = (v >> b) & 1, x = px + 14 + (7 - b) * 19;
-          ctx.fillStyle = on ? CL.green : CL.white;
-          ctx.fillRect(x, 222, 17, 22);
-          ctx.strokeStyle = CL.line; ctx.strokeRect(x + 0.5, 222.5, 16, 21);
-          ctx.textAlign = 'center'; ctx.font = FM(11, 600); ctx.fillStyle = on ? '#fff' : CL.mut;
-          ctx.fillText(String(on), x + 8, 237); ctx.textAlign = 'left';
-        }
-        mono(ctx, 'เก็บ ' + keep + ' บิต = ' + Math.round(W * H * keep / 8) + ' byte  (เต็ม ' + Math.round(W * H) + ' byte)', px + 14, 262, 11, CL.mut);
-        note(ctx, 'ระนาบบิตสูงยังพอมองออกว่าเป็นภาพอะไร ส่วนระนาบบิตต่ำเป็นลวดลายคล้ายสัญญาณรบกวน จึงตัดทิ้งได้โดยตาแทบไม่รู้สึก', 24, 292);
+        let cx = 24;
+        cx += chip(ctx, 'คะแนน ' + score + ' / ' + total, cx, 250, CL.green, '#fff') + 8;
+        cx += chip(ctx, 'ถูกติดกัน ' + streak + ' ข้อ', cx, 250, streak >= 3 ? CL.lime : CL.cream) + 8;
+        if (total) chip(ctx, 'แม่นยำ ' + Math.round(score / total * 100) + '%', cx, 250, CL.tan);
+        note(ctx, 'โจทย์สุ่มจาก ' + OPS.length + ' เทคนิคที่อยู่ในหน้านี้ ทุกข้อใช้ภาพต้นฉบับเดียวกัน', 24, 284);
       }
-      reg(cv, () => {
-        if (cycling && ++tick % 30 === 0) { hi = (hi + 7) % 8; dirty = true; }
-        if (dirty) { render(); dirty = false; }
-      });
+      next();
+      reg(cv, () => { if (dirty) { render(); dirty = false; } });
     })();
 
     startLoop();
